@@ -1,4 +1,4 @@
-const CACHE_NAME = "autoslot-shell-v3";
+const CACHE_NAME = "autoslot-shell-v4";
 const SHELL_ASSETS = ["/indexCopy.html", "/manifest.json"];
 
 self.addEventListener("install", (event) => {
