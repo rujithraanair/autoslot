@@ -77,10 +77,36 @@
       <div id="slot-list" class="grid grid-cols-2 gap-2"></div>
 
       <div class="mt-auto pt-10">
+        <button id="cancel-entry-btn" type="button" class="mb-3 w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-line dark:bg-panel py-3 text-sm font-medium text-slate-600 dark:text-slate-400 transition hover:border-amber-500/40 hover:text-amber-500 dark:hover:text-amber-400">
+          Cancel my booking
+        </button>
         <button id="staff-entry-btn" type="button" class="w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-line dark:bg-panel py-3 text-sm font-medium text-slate-600 dark:text-slate-400 transition hover:border-amber-500/40 hover:text-amber-500 dark:hover:text-amber-400">
           Staff Page
         </button>
       </div>
+    </section>
+
+    <!-- US06 : Customer cancels own booking (booking number + phone number) -->
+    <section id="screen-cust-cancel" class="hidden min-h-screen flex-col px-5 pb-8 pt-8">
+      <button id="back-home-from-cancel" type="button" class="mb-4 self-start text-sm font-medium text-amber-500 dark:text-amber-400">← Back</button>
+      <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Cancel my booking</h2>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Enter your booking number and the phone number you booked with. Bookings can be cancelled up to 2 hours before the slot.</p>
+
+      <div id="cust-cancel-msg" class="mt-4 hidden rounded-xl border px-4 py-3 text-xs font-medium"></div>
+
+      <div class="mt-6 space-y-4">
+        <label class="block">
+          <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400">Booking number</span>
+          <input id="cust-cancel-ref" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="e.g. AS-1029" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 transition-colors duration-300 uppercase placeholder:normal-case" />
+        </label>
+        <label class="block">
+          <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400">Phone number</span>
+          <input id="cust-cancel-phone" type="tel" inputmode="numeric" maxlength="12" placeholder="e.g. 0123456789" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 transition-colors duration-300" />
+        </label>
+        <button id="cust-cancel-find-btn" type="button" class="w-full rounded-xl bg-amber-500 py-3.5 text-sm font-bold text-white dark:text-ink transition hover:bg-amber-400 disabled:opacity-50 shadow-sm">Find my booking</button>
+      </div>
+
+      <div id="cust-cancel-result" class="mt-5"></div>
     </section>
 
     <!-- Screen 2: Booking Form + Success -->
@@ -414,7 +440,8 @@ const auth = getAuth(app);
     const screens = {
       home: document.getElementById("screen-home"),
       booking: document.getElementById("screen-booking"),
-      staff: document.getElementById("screen-staff")
+      staff: document.getElementById("screen-staff"),
+      custCancel: document.getElementById("screen-cust-cancel")
     };
 
     const dateRow = document.getElementById("date-row");
@@ -1062,6 +1089,150 @@ const auth = getAuth(app);
     });
     cancelYesBtn.addEventListener("click", cancelBooking);
     cancelNoBtn.addEventListener("click", () => { cancelModal.classList.add("hidden"); pendingCancel = null; });
+
+    // US06 : CUSTOMER CANCEL (booking number + phone number) ----------
+    const CANCEL_CUTOFF_HOURS = 2; // agreed in team chat; confirm final value with the owner
+    const custCancelRef = document.getElementById("cust-cancel-ref");
+    const custCancelPhone = document.getElementById("cust-cancel-phone");
+    const custCancelFindBtn = document.getElementById("cust-cancel-find-btn");
+    const custCancelMsg = document.getElementById("cust-cancel-msg");
+    const custCancelResult = document.getElementById("cust-cancel-result");
+
+    const digitsOnly = (v) => String(v ?? "").replace(/\D/g, "");
+    const hoursUntil = (ts) => (ts.toDate().getTime() - Date.now()) / 3600000;
+
+    function custCancelMessage(text, ok) {
+      custCancelMsg.textContent = text;
+      custCancelMsg.className = "mt-4 rounded-xl border px-4 py-3 text-xs font-medium " +
+        (ok ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600" : "border-red-500/40 bg-red-500/10 text-red-500");
+    }
+
+    function resetCustCancel() {
+      custCancelResult.innerHTML = "";
+      custCancelMsg.classList.add("hidden");
+    }
+
+    function renderCustCancelCard(docId, b) {
+      custCancelResult.innerHTML = "";
+      const card = document.createElement("div");
+      card.className = "rounded-2xl border border-slate-200 dark:border-line bg-white dark:bg-panel px-4 py-4";
+      const line = (text, cls) => {
+        const p = document.createElement("p");
+        p.className = cls;
+        p.textContent = text;
+        card.appendChild(p);
+      };
+      line(`${b.bookingRef} · ${b.dateKey} · ${b.time}`, "text-sm font-bold text-slate-900 dark:text-white");
+      line(`${b.service}`, "mt-1 text-sm text-slate-700 dark:text-slate-200");
+      line(`${b.plate} · ${b.model}`, "mt-0.5 text-xs text-slate-500 dark:text-slate-400");
+
+      const cancelBtn = document.createElement("button");
+      cancelBtn.type = "button";
+      cancelBtn.className = "mt-4 w-full rounded-xl border border-red-500/60 py-2.5 text-sm font-semibold text-red-500 hover:bg-red-500/10 transition";
+      cancelBtn.textContent = "Cancel this booking";
+
+      const confirmRow = document.createElement("div");
+      confirmRow.className = "mt-4 hidden";
+      const q = document.createElement("p");
+      q.className = "mb-3 text-sm text-slate-700 dark:text-slate-200";
+      q.textContent = "Cancel this booking? The slot will be open for other customers.";
+      const btns = document.createElement("div");
+      btns.className = "flex gap-2";
+      const keepBtn = document.createElement("button");
+      keepBtn.type = "button";
+      keepBtn.className = "flex-1 rounded-xl bg-slate-100 dark:bg-line py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200";
+      keepBtn.textContent = "Keep booking";
+      const yesBtn = document.createElement("button");
+      yesBtn.type = "button";
+      yesBtn.className = "flex-1 rounded-xl bg-red-500 py-2.5 text-sm font-semibold text-white hover:bg-red-400 disabled:opacity-50";
+      yesBtn.textContent = "Yes, cancel";
+      btns.append(keepBtn, yesBtn);
+      confirmRow.append(q, btns);
+
+      cancelBtn.addEventListener("click", () => { cancelBtn.classList.add("hidden"); confirmRow.classList.remove("hidden"); });
+      keepBtn.addEventListener("click", () => { confirmRow.classList.add("hidden"); cancelBtn.classList.remove("hidden"); });
+      yesBtn.addEventListener("click", () => confirmCustomerCancel(docId, b.bookingRef, digitsOnly(b.phone), yesBtn));
+
+      card.append(cancelBtn, confirmRow);
+      custCancelResult.appendChild(card);
+    }
+
+    async function findCustomerBooking() {
+      resetCustCancel();
+      const ref = normalizeRef(custCancelRef.value);
+      const phone = digitsOnly(custCancelPhone.value);
+      if (!ref) { custCancelMessage("Enter a valid booking number, e.g. AS-1029.", false); return; }
+      if (phone.length < 9) { custCancelMessage("Enter the phone number you used when booking.", false); return; }
+
+      custCancelFindBtn.disabled = true;
+      try {
+        const snap = await getDocs(query(collection(db, "bookings"), where("bookingRef", "==", ref)));
+        // The booking number AND the phone number must both match (same message if either is wrong)
+        const match = snap.docs.find((d) => digitsOnly(d.data().phone) === phone);
+        if (!match) {
+          custCancelMessage("We couldn't find a booking with that booking number and phone number. Please check both and try again.", false);
+          return;
+        }
+        const b = match.data();
+        if (hoursUntil(b.slotTimestamp) < CANCEL_CUTOFF_HOURS) {
+          custCancelMessage(`This booking is less than ${CANCEL_CUTOFF_HOURS} hours away, so it can no longer be cancelled online. Please call or WhatsApp the workshop.`, false);
+          return;
+        }
+        renderCustCancelCard(match.id, b);
+      } catch (err) {
+        console.error("Customer find failed:", err.code, err.message);
+        custCancelMessage("Could not search. Check your connection and try again.", false);
+      } finally {
+        custCancelFindBtn.disabled = false;
+      }
+    }
+
+    async function confirmCustomerCancel(docId, ref, phone, yesBtn) {
+      yesBtn.disabled = true;
+      try {
+        const bookingDoc = doc(db, "bookings", docId);
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(bookingDoc);
+          if (!snap.exists()) throw Object.assign(new Error("gone"), { code: "app/already-cancelled" });
+          const b = snap.data();
+          if (b.bookingRef !== ref || digitsOnly(b.phone) !== phone) throw Object.assign(new Error("mismatch"), { code: "app/mismatch" });
+          if (hoursUntil(b.slotTimestamp) < CANCEL_CUTOFF_HOURS) throw Object.assign(new Error("late"), { code: "app/too-late" });
+          // Keep a record (same log the staff cancel uses), then free the slot
+          tx.set(doc(db, "cancelledBookings", `${ref.replace("#", "")}_customer`), {
+            ...b,
+            status: "Cancelled",
+            cancelledBy: "customer",
+            cancelledAt: serverTimestamp()
+          });
+          tx.delete(bookingDoc);
+        });
+        custCancelRef.value = "";
+        custCancelPhone.value = "";
+        custCancelResult.innerHTML = "";
+        custCancelMessage(`Booking ${ref} has been cancelled. The slot is open again.`, true);
+      } catch (err) {
+        console.error("Customer cancel failed:", err.code, err.message);
+        custCancelResult.innerHTML = "";
+        custCancelMessage(
+          err.code === "app/already-cancelled" ? `${ref} was already cancelled.`
+          : err.code === "app/too-late" ? `This booking is less than ${CANCEL_CUTOFF_HOURS} hours away, so it can no longer be cancelled online. Please call or WhatsApp the workshop.`
+          : "Could not cancel. Check your connection and try again, or call the workshop.",
+          false
+        );
+      }
+    }
+
+    document.getElementById("cancel-entry-btn").addEventListener("click", () => {
+      custCancelRef.value = "";
+      custCancelPhone.value = "";
+      resetCustCancel();
+      showScreen("custCancel");
+    });
+    document.getElementById("back-home-from-cancel").addEventListener("click", () => showScreen("home"));
+    custCancelFindBtn.addEventListener("click", findCustomerBooking);
+    [custCancelRef, custCancelPhone].forEach((el) =>
+      el.addEventListener("keypress", (e) => { if (e.key === "Enter") { e.preventDefault(); findCustomerBooking(); } })
+    );
 
     // US05 : Change password 
     function pwMessage(text, ok) {
