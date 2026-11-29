@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- NEW: staff check (signed in AND listed as an active employee) ----
+    function empId() {
+      return request.auth.token.email.split('@')[0];
+    }
+    function isStaff() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && exists(/databases/$(database)/documents/employees/$(empId()))
+        && get(/databases/$(database)/documents/employees/$(empId())).data.active == true;
+    }
+
+    // ---- NEW: employee ID database (staff login check) ----
+    match /employees/{employeeId} {
+      // A signed-in worker can read only their own record
+      allow get: if request.auth != null
+                 && request.auth.token.email != null
+                 && request.auth.token.email.split('@')[0] == employeeId;
+      allow list, create, update, delete: if false;
+    }
+
+    // ---- NEW: log of cancelled bookings (who cancelled, when) ----
+    match /cancelledBookings/{recordId} {
+      allow read: if isStaff();
+      allow create: if isStaff() && request.resource.data.cancelledBy == empId();
+      allow update, delete: if false;
+    }
+
+    // ---- OLD RULES (unchanged, except the delete line below) ----
+    match /settings/workshop {
+      allow read: if true;
+      allow create, update: if true;
+    }
+
+    match /bookings/{slotDocId} {
+      allow read: if true;
+
+      allow create: if
+        // 1. Prevent double bookings
+        !exists(/databases/$(database)/documents/bookings/$(slotDocId))
+        // 2. Ensure document ID matches dateKey_slotId24
+        && slotDocId == request.resource.data.dateKey + "_" + request.resource.data.slotId24
+        // 3. Reject slots in the past
+        && request.resource.data.slotTimestamp is timestamp
+        && request.resource.data.slotTimestamp > request.time
+        // 4. Enforce status == "Booked" and required fields
+        && request.resource.data.status == "Booked"
+        && request.resource.data.keys().hasAll([
+          "bookingRef", "idempotencyKey", "status", "dateKey",
+          "slotId24", "time", "end", "slotTimestamp",
+          "name", "phone", "plate", "model", "service"
+        ]);
+
+      allow update: if false;
+      // NEW: only active staff can cancel (delete) a booking
+      allow delete: if isStaff();
+    }
+  }
+}
