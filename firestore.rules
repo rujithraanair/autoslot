@@ -4,7 +4,7 @@ service cloud.firestore {
 
     // ---- NEW: staff check (signed in AND listed as an active employee) ----
     function empId() {
-      return request.auth.token.email.split('@')[0];
+      return request.auth.token.email.split('@')[0].lower();
     }
     function isStaff() {
       return request.auth != null
@@ -18,7 +18,7 @@ service cloud.firestore {
       // A signed-in worker can read only their own record
       allow get: if request.auth != null
                  && request.auth.token.email != null
-                 && request.auth.token.email.split('@')[0] == employeeId;
+                 && empId() == employeeId.lower();
       allow list, create, update, delete: if false;
     }
 
@@ -32,7 +32,7 @@ service cloud.firestore {
     // ---- OLD RULES (unchanged, except the delete line below) ----
     match /settings/workshop {
       allow read: if true;
-      allow create, update: if true;
+      allow create, update: if isStaff();
     }
 
     match /bookings/{slotDocId} {
