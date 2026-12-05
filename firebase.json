@@ -1,7 +1,7 @@
 {
   "firestore": { "rules": "firestore.rules" },
   "hosting": { "public": ".", 
-  "ignore": [ "firebase.json", "**/.*", "**/node_modules/**", "tests/**", "emulator-data/**"],
+  "ignore": [ "firebase.json", "**/.*", "**/node_modules/**", "tests/**", "emulator-data/**", "NOTIFICATIONS_SETUP.md", "emailjs-template.html"],
     "rewrites": [ { "source": "**", "destination": "/indexCopy.html" } ]
   },
   "emulators": {
