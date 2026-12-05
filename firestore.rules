@@ -74,7 +74,12 @@ service cloud.firestore {
           "bookingRef", "idempotencyKey", "status", "dateKey",
           "slotId24", "time", "end", "slotTimestamp",
           "name", "phone", "plate", "model", "service"
-        ]);
+        ])
+        // 5. Optional email (used for booking / cancellation notices): must be a sane string if present
+        && (!("email" in request.resource.data)
+            || (request.resource.data.email is string
+                && request.resource.data.email.size() <= 254
+                && request.resource.data.email.matches("^[^@ ]+@[^@ ]+[.][^@ ]+$")));
 
       allow update: if false;
       // NEW: only active staff can cancel (delete) a booking

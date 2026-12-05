@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1220" />
-  <title>AutoSlot — Workshop Booking</title>
+  <title data-i18n="pageTitle">AutoSlot — Workshop Booking</title>
   <link rel="manifest" href="/manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -42,45 +42,76 @@
 
   <div class="mx-auto min-h-screen max-w-md bg-white dark:bg-ink shadow-2xl relative transition-colors duration-300 overflow-hidden">
 
+    <!-- Persistent Top-Right Corner Controls: Language Switcher + Theme Toggle -->
+    <div id="top-corner-controls" class="absolute right-5 top-7 z-40 flex items-center gap-2">
+      <div class="relative" id="lang-menu-wrap">
+        <button id="lang-toggle-btn" type="button" aria-label="Change language" aria-haspopup="true" aria-expanded="false" class="flex h-10 items-center gap-1.5 rounded-full bg-slate-50 px-3 text-xs font-bold text-slate-700 border border-slate-200 dark:border-line dark:bg-panel dark:text-slate-200 transition hover:bg-slate-100 dark:hover:bg-line shadow-sm">
+          <svg class="h-4 w-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+          </svg>
+          <span id="current-lang-label">EN</span>
+          <svg class="h-3 w-3 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div id="lang-dropdown" class="hidden absolute right-0 mt-2 w-36 origin-top-right rounded-2xl border border-slate-200 bg-white py-1.5 shadow-xl dark:border-line dark:bg-panel fade-in">
+          <button type="button" data-lang="en" class="lang-option flex w-full items-center justify-between px-3.5 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-line">
+            <span>English</span>
+            <span class="lang-check text-amber-500 font-bold">✓</span>
+          </button>
+          <button type="button" data-lang="ms" class="lang-option flex w-full items-center justify-between px-3.5 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-line">
+            <span>Bahasa Melayu</span>
+            <span class="lang-check hidden text-amber-500 font-bold">✓</span>
+          </button>
+          <button type="button" data-lang="zh" class="lang-option flex w-full items-center justify-between px-3.5 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-line">
+            <span>中文</span>
+            <span class="lang-check hidden text-amber-500 font-bold">✓</span>
+          </button>
+        </div>
+      </div>
+
+      <button id="theme-toggle" type="button" aria-label="Toggle theme" class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-amber-500 border border-slate-200 dark:border-line dark:bg-panel transition hover:bg-slate-100 dark:hover:bg-line shadow-sm">
+        <span id="theme-icon-light" class="hidden text-xl">☀️</span>
+        <span id="theme-icon-dark" class="text-xl">🌙</span>
+      </button>
+    </div>
+
     <!-- Screen 1: Home -->
     <section id="screen-home" class="flex min-h-screen flex-col px-5 pb-8 pt-8">
-      <header class="mb-6 flex items-center justify-between">
+      <header class="mb-6 flex items-center justify-between pr-28">
         <div class="flex items-center gap-2">
-          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 text-sm font-extrabold text-white dark:text-ink shadow-sm">AS</span>
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-sm font-extrabold text-white dark:text-ink shadow-sm">AS</span>
           <div>
             <h1 class="text-xl font-extrabold tracking-tight">AutoSlot</h1>
-            <p class="text-xs text-slate-500 dark:text-slate-400">ISZ Auto Exhaust · Workshop bookings</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="brandSubtitle">ISZ Auto Exhaust · Workshop bookings</p>
           </div>
         </div>
-        <button id="theme-toggle" type="button" aria-label="Toggle theme" class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-amber-500 border border-slate-200 dark:border-line dark:bg-panel transition hover:bg-slate-100 dark:hover:bg-line">
-          <span id="theme-icon-light" class="hidden text-xl">☀️</span>
-          <span id="theme-icon-dark" class="text-xl">🌙</span>
-        </button>
       </header>
 
-      <p class="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-300">Pick a date</p>
+      <p class="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-300" data-i18n="pickDate">Pick a date</p>
       <div id="date-row" class="slot-scroll mb-6 flex gap-2 overflow-x-auto pb-1"></div>
 
       <div class="mb-3 flex items-end justify-between">
         <div>
-          <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">Available slots</p>
+          <p class="text-sm font-semibold text-slate-700 dark:text-slate-300" data-i18n="availableSlots">Available slots</p>
           <p id="selected-date-label" class="text-xs text-slate-500 dark:text-slate-400"></p>
         </div>
         <p id="hours-label" class="text-[11px] text-slate-500">10:30 AM – 6:30 PM</p>
       </div>
 
       <div id="closed-banner" class="mb-4 hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-line dark:bg-panel px-4 py-8 text-center transition-colors duration-300">
-        <p class="text-base font-bold text-slate-800 dark:text-slate-200">Closed on Fridays</p>
-        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">The workshop is not taking bookings this day. Please choose another date.</p>
+        <p class="text-base font-bold text-slate-800 dark:text-slate-200" data-i18n="closedTitle">Closed on Fridays</p>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400" data-i18n="closedDesc">The workshop is not taking bookings this day. Please choose another date.</p>
       </div>
 
       <div id="slot-list" class="grid grid-cols-2 gap-2"></div>
 
       <div class="mt-auto pt-10">
-        <button id="cancel-entry-btn" type="button" class="mb-3 w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-line dark:bg-panel py-3 text-sm font-medium text-slate-600 dark:text-slate-400 transition hover:border-amber-500/40 hover:text-amber-500 dark:hover:text-amber-400">
+        <button id="cancel-entry-btn" type="button" data-i18n="cancelMyBooking" class="mb-3 w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-line dark:bg-panel py-3 text-sm font-medium text-slate-600 dark:text-slate-400 transition hover:border-amber-500/40 hover:text-amber-500 dark:hover:text-amber-400">
           Cancel my booking
         </button>
-        <button id="staff-entry-btn" type="button" class="w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-line dark:bg-panel py-3 text-sm font-medium text-slate-600 dark:text-slate-400 transition hover:border-amber-500/40 hover:text-amber-500 dark:hover:text-amber-400">
+        <button id="staff-entry-btn" type="button" data-i18n="staffPage" class="w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-line dark:bg-panel py-3 text-sm font-medium text-slate-600 dark:text-slate-400 transition hover:border-amber-500/40 hover:text-amber-500 dark:hover:text-amber-400">
           Staff Page
         </button>
       </div>
@@ -88,22 +119,22 @@
 
     <!-- US06 : Customer cancels own booking (booking number + phone number) -->
     <section id="screen-cust-cancel" class="hidden min-h-screen flex-col px-5 pb-8 pt-8">
-      <button id="back-home-from-cancel" type="button" class="mb-4 self-start text-sm font-medium text-amber-500 dark:text-amber-400">← Back</button>
-      <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Cancel my booking</h2>
-      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Enter your booking number and the phone number you booked with. Bookings can be cancelled up to 2 hours before the slot.</p>
+      <button id="back-home-from-cancel" type="button" data-i18n="back" class="mb-4 self-start text-sm font-medium text-amber-500 dark:text-amber-400">← Back</button>
+      <h2 class="text-xl font-extrabold text-slate-900 dark:text-white" data-i18n="cancelMyBooking">Cancel my booking</h2>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400" data-i18n="cancelSubtitle">Enter your booking number and the phone number you booked with. Bookings can be cancelled up to 2 hours before the slot.</p>
 
       <div id="cust-cancel-msg" class="mt-4 hidden rounded-xl border px-4 py-3 text-xs font-medium"></div>
 
       <div class="mt-6 space-y-4">
         <label class="block">
-          <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400">Booking number</span>
-          <input id="cust-cancel-ref" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="e.g. AS-1029" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 transition-colors duration-300 uppercase placeholder:normal-case" />
+          <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400" data-i18n="bookingNumberLabel">Booking number</span>
+          <input id="cust-cancel-ref" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" data-i18n-placeholder="placeholderRef" placeholder="e.g. AS-1029" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 transition-colors duration-300 uppercase placeholder:normal-case" />
         </label>
         <label class="block">
-          <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400">Phone number</span>
-          <input id="cust-cancel-phone" type="tel" inputmode="numeric" maxlength="12" placeholder="e.g. 0123456789" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 transition-colors duration-300" />
+          <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400" data-i18n="phoneNumberLabel">Phone number</span>
+          <input id="cust-cancel-phone" type="tel" inputmode="numeric" maxlength="12" data-i18n-placeholder="placeholderPhone" placeholder="e.g. 0123456789" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 transition-colors duration-300" />
         </label>
-        <button id="cust-cancel-find-btn" type="button" class="w-full rounded-xl bg-amber-500 py-3.5 text-sm font-bold text-white dark:text-ink transition hover:bg-amber-400 disabled:opacity-50 shadow-sm">Find my booking</button>
+        <button id="cust-cancel-find-btn" type="button" data-i18n="findMyBooking" class="w-full rounded-xl bg-amber-500 py-3.5 text-sm font-bold text-white dark:text-ink transition hover:bg-amber-400 disabled:opacity-50 shadow-sm">Find my booking</button>
       </div>
 
       <div id="cust-cancel-result" class="mt-5"></div>
@@ -112,10 +143,10 @@
     <!-- Screen 2: Booking Form + Success -->
     <section id="screen-booking" class="hidden min-h-screen flex-col px-5 pb-8 pt-8">
       <div id="booking-form-wrap">
-        <button id="back-home-from-form" type="button" class="mb-4 text-sm font-medium text-amber-500 dark:text-amber-400">← Back</button>
-        <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Confirm booking</h2>
+        <button id="back-home-from-form" type="button" data-i18n="back" class="mb-4 text-sm font-medium text-amber-500 dark:text-amber-400">← Back</button>
+        <h2 class="text-xl font-extrabold text-slate-900 dark:text-white" data-i18n="confirmBookingTitle">Confirm booking</h2>
         <div class="mt-3 rounded-2xl border border-amber-500/30 bg-amber-50/50 dark:bg-amber-500/10 px-4 py-3">
-          <p class="text-xs uppercase tracking-wide text-amber-600 dark:text-amber-400">Selected slot</p>
+          <p class="text-xs uppercase tracking-wide text-amber-600 dark:text-amber-400" data-i18n="selectedSlot">Selected slot</p>
           <p id="booking-slot-summary" class="mt-1 text-base font-bold text-slate-800 dark:text-slate-200"></p>
         </div>
 
@@ -123,42 +154,47 @@
 
         <form id="booking-form" class="mt-6 space-y-4">
           <label class="block">
-          <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400">Name</span>
-          <input name="name" type="text" required autocomplete="name" placeholder="Full name" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 transition-colors duration-300" />
-          <p class="field-error mt-1 hidden text-xs" style="color:#ef4444"></p>
-          </label>
-           <label class="block">
-          <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400">Phone Number</span>
-          <input name="phone" type="tel" inputmode="numeric" maxlength="12" required placeholder="e.g. 0123456789" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 transition-colors duration-300" />
-          <p class="field-error mt-1 hidden text-xs" style="color:#ef4444"></p>
-        </label>
+            <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400" data-i18n="nameLabel">Name</span>
+            <input name="name" type="text" required autocomplete="name" data-i18n-placeholder="placeholderName" placeholder="Full name" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 transition-colors duration-300" />
+            <p class="field-error mt-1 hidden text-xs" style="color:#ef4444"></p>
           </label>
           <label class="block">
-            <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400">Plate Number</span>
-            <input name="plate" type="text" required placeholder="e.g. JQV 1234" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm uppercase outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 placeholder:normal-case focus:ring-2 transition-colors duration-300" />
+            <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400" data-i18n="phoneLabel">Phone Number</span>
+            <input name="phone" type="tel" inputmode="numeric" maxlength="12" required data-i18n-placeholder="placeholderPhone" placeholder="e.g. 0123456789" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 transition-colors duration-300" />
+            <p class="field-error mt-1 hidden text-xs" style="color:#ef4444"></p>
           </label>
           <label class="block">
-            <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400">Car Model</span>
-            <input name="model" type="text" required placeholder="e.g. Honda Civic" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 transition-colors duration-300" />
+            <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400"><span data-i18n="emailLabel">Email</span> <span class="font-normal text-slate-400 dark:text-slate-500" data-i18n="optionalTag">(optional)</span></span>
+            <input name="email" type="email" inputmode="email" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" data-i18n-placeholder="placeholderEmail" placeholder="e.g. name@example.com" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 transition-colors duration-300" />
+            <p class="field-error mt-1 hidden text-xs" style="color:#ef4444"></p>
+            <p class="mt-1.5 text-[11px] leading-4 text-slate-500 dark:text-slate-400" data-i18n="notifyHint">We'll email your booking confirmation to this address. If you cancel, we'll email you a cancellation notice too.</p>
           </label>
           <label class="block">
-            <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400">Service Type</span>
+            <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400" data-i18n="plateLabel">Plate Number</span>
+            <input name="plate" type="text" required data-i18n-placeholder="placeholderPlate" placeholder="e.g. JQV 1234" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm uppercase outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 placeholder:normal-case focus:ring-2 transition-colors duration-300" />
+          </label>
+          <label class="block">
+            <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400" data-i18n="carModelLabel">Car Model</span>
+            <input name="model" type="text" required data-i18n-placeholder="placeholderModel" placeholder="e.g. Honda Civic" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 transition-colors duration-300" />
+          </label>
+          <label class="block">
+            <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400" data-i18n="serviceTypeLabel">Service Type</span>
             <select name="service" required class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm outline-none ring-amber-500/40 focus:ring-2 transition-colors duration-300">
-              <option value="" disabled selected>Select a service</option>
-              <option>General Service</option>
-              <option>Exhaust Repair</option>
-              <option>Inspection</option>
+              <option value="" disabled selected data-i18n="selectService">Select a service</option>
+              <option value="General Service" data-i18n="serviceGeneral">General Service</option>
+              <option value="Exhaust Repair" data-i18n="serviceExhaust">Exhaust Repair</option>
+              <option value="Inspection" data-i18n="serviceInspection">Inspection</option>
             </select>
           </label>
           <label class="block">
-            <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400">Notes <span class="font-normal text-slate-400 dark:text-slate-500">(optional)</span></span>
-            <textarea name="notes" rows="3" placeholder="Anything the mechanic should know" class="w-full resize-none rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 transition-colors duration-300"></textarea>
+            <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400"><span data-i18n="notesLabel">Notes</span> <span class="font-normal text-slate-400 dark:text-slate-500" data-i18n="optionalTag">(optional)</span></span>
+            <textarea name="notes" rows="3" data-i18n-placeholder="placeholderNotes" placeholder="Anything the mechanic should know" class="w-full resize-none rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 transition-colors duration-300"></textarea>
           </label>
           <label class="flex items-start gap-3 rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 transition-colors duration-300">
             <input id="privacy-consent" name="consent" type="checkbox" required class="mt-1 h-4 w-4 accent-amber-500" />
-            <span class="text-xs leading-5 text-slate-600 dark:text-slate-300">I agree to AutoSlot storing my booking details for this workshop visit. Privacy consent is required to continue.</span>
+            <span class="text-xs leading-5 text-slate-600 dark:text-slate-300" data-i18n="privacyConsent">I agree to AutoSlot storing my booking details for this workshop visit. Privacy consent is required to continue.</span>
           </label>
-          <button id="submit-booking-btn" type="submit" class="w-full rounded-xl bg-amber-500 py-3.5 text-sm font-bold text-white dark:text-ink transition hover:bg-amber-400 disabled:opacity-50 shadow-sm">
+          <button id="submit-booking-btn" type="submit" data-i18n="confirmBookingBtn" class="w-full rounded-xl bg-amber-500 py-3.5 text-sm font-bold text-white dark:text-ink transition hover:bg-amber-400 disabled:opacity-50 shadow-sm">
             Confirm booking
           </button>
         </form>
@@ -166,33 +202,38 @@
 
       <div id="success-wrap" class="hidden min-h-[70vh] flex-col items-center justify-center text-center">
         <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500 text-3xl font-bold text-white dark:text-ink shadow-sm">✓</div>
-        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Booking confirmed</h2>
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Your booking reference is</p>
+        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white" data-i18n="bookingConfirmedTitle">Booking confirmed</h2>
+        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300" data-i18n="yourBookingRefIs">Your booking reference is</p>
         <p id="booking-number" class="mt-3 rounded-xl border border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 px-5 py-2 text-lg font-extrabold tracking-wide text-amber-600 dark:text-amber-400">#AS-1029</p>
-        <p class="mt-4 max-w-xs text-sm text-slate-600 dark:text-slate-300">Please arrive 10 minutes early. Save your booking reference for arrival check-in.</p>
-        <button id="success-home-btn" type="button" class="mt-8 w-full rounded-xl bg-amber-500 py-3.5 text-sm font-bold text-white dark:text-ink shadow-sm">Back to Home</button>
+        <p class="mt-4 max-w-xs text-sm text-slate-600 dark:text-slate-300" data-i18n="arriveEarlyNote">Please arrive 10 minutes early. Save your booking reference for arrival check-in.</p>
+        <div id="notify-success-note" role="status" aria-live="polite" class="hidden mt-4 w-full max-w-xs items-start gap-2.5 rounded-xl border border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 px-3 py-3 text-left text-xs leading-5 text-slate-700 dark:text-slate-200">
+          <svg id="notify-spinner" class="mt-0.5 h-4 w-4 shrink-0 animate-spin text-amber-500" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" class="opacity-25"></circle><path fill="currentColor" class="opacity-75" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>
+          <span id="notify-icon" class="hidden mt-0.5 shrink-0 text-sm font-bold leading-4"></span>
+          <span id="notify-text"></span>
+        </div>
+        <button id="success-home-btn" type="button" data-i18n="backToHome" class="mt-8 w-full rounded-xl bg-amber-500 py-3.5 text-sm font-bold text-white dark:text-ink shadow-sm">Back to Home</button>
       </div>
     </section>
 
     <!-- Screen 3: Staff Calendar -->
-    <section id="screen-staff" class="hidden min-h-screen flex-col px-5 pb-8 pt-8 relative">
+    <section id="screen-staff" class="hidden min-h-screen flex-col px-5 pb-8 pt-14 relative">
       <div class="mb-6 flex items-start justify-between mt-4">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-wide text-amber-500 dark:text-amber-400">Staff Live View</p>
-          <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Calendar</h2>
+          <p class="text-xs font-semibold uppercase tracking-wide text-amber-500 dark:text-amber-400" data-i18n="staffLiveView">Staff Live View</p>
+          <h2 class="text-xl font-extrabold text-slate-900 dark:text-white" data-i18n="calendarTitle">Calendar</h2>
         </div>
         <div class="flex gap-2">
-          <button id="change-pw-btn" type="button" class="rounded-xl border border-slate-200 dark:border-line px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-panel transition">Password</button>
-          <button id="staff-logout-btn" type="button" class="rounded-xl border border-slate-200 dark:border-line px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-panel transition">Log Out</button>
+          <button id="change-pw-btn" type="button" data-i18n="passwordBtn" class="rounded-xl border border-slate-200 dark:border-line px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-panel transition">Password</button>
+          <button id="staff-logout-btn" type="button" data-i18n="logOutBtn" class="rounded-xl border border-slate-200 dark:border-line px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-panel transition">Log Out</button>
         </div>
       </div>
 
       <!-- US05 : Cancel booking by reference number -->
       <div class="mb-5 rounded-2xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel p-3">
-        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Cancel a booking</p>
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" data-i18n="cancelABooking">Cancel a booking</p>
         <div class="mt-2 flex gap-2">
-          <input id="cancel-ref-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="Reference e.g. AS-1029" class="min-w-0 flex-1 rounded-xl border border-slate-200 dark:border-line bg-white dark:bg-ink px-3 py-2.5 text-sm uppercase outline-none focus:border-amber-500 placeholder:normal-case placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-colors" />
-          <button id="cancel-find-btn" type="button" class="rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-400 disabled:opacity-50 transition">Find</button>
+          <input id="cancel-ref-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" data-i18n-placeholder="placeholderStaffRef" placeholder="Reference e.g. AS-1029" class="min-w-0 flex-1 rounded-xl border border-slate-200 dark:border-line bg-white dark:bg-ink px-3 py-2.5 text-sm uppercase outline-none focus:border-amber-500 placeholder:normal-case placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-colors" />
+          <button id="cancel-find-btn" type="button" data-i18n="findBtn" class="rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-400 disabled:opacity-50 transition">Find</button>
         </div>
         <p id="cancel-msg" class="hidden mt-2 text-xs font-semibold"></p>
         <div id="cancel-results" class="mt-2 space-y-2"></div>
@@ -206,14 +247,14 @@
     <!-- US05 : Staff Login Modal (employee ID + password) -->
     <div id="passcode-modal" class="hidden absolute inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/60 dark:bg-black/60 px-4 backdrop-blur-sm">
       <div class="w-full max-w-[300px] rounded-2xl bg-white dark:bg-panel p-5 shadow-2xl fade-in border border-slate-200 dark:border-line">
-        <h3 class="mb-1 text-lg font-bold text-slate-900 dark:text-white">Staff Login</h3>
-        <p class="mb-4 text-xs text-slate-500 dark:text-slate-400">Sign in with your employee ID and password.</p>
+        <h3 class="mb-1 text-lg font-bold text-slate-900 dark:text-white" data-i18n="staffLoginTitle">Staff Login</h3>
+        <p class="mb-4 text-xs text-slate-500 dark:text-slate-400" data-i18n="staffLoginSubtitle">Sign in with your employee ID and password.</p>
         <label class="block mb-3">
-          <span class="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Employee ID</span>
+          <span class="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400" data-i18n="employeeIdLabel">Employee ID</span>
           <input type="text" id="login-emp-id" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-ink px-3 py-3 text-sm outline-none focus:border-amber-500 dark:focus:border-amber-500 transition-colors" />
         </label>
         <label class="block mb-3">
-          <span class="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">Password</span>
+          <span class="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400" data-i18n="passwordLabel">Password</span>
           <div class="relative">
             <input type="password" id="passcode-input" autocomplete="current-password" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-ink pl-3 pr-10 py-3 text-sm outline-none focus:border-amber-500 dark:focus:border-amber-500 transition-colors" />
             <button type="button" data-toggle-pw="passcode-input" aria-label="Show password" class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
@@ -229,8 +270,8 @@
         </label>
         <p id="passcode-error" class="hidden mb-3 text-center text-xs font-semibold text-red-500">Invalid employee ID or password.</p>
         <div class="flex gap-2">
-          <button id="passcode-cancel" type="button" class="flex-1 rounded-xl bg-slate-100 dark:bg-line py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200 transition hover:bg-slate-200 dark:hover:bg-slate-700">Cancel</button>
-          <button id="passcode-submit" type="button" class="flex-1 rounded-xl bg-amber-500 py-2.5 text-sm font-semibold text-white transition hover:bg-amber-400 disabled:opacity-50">Sign in</button>
+          <button id="passcode-cancel" type="button" data-i18n="cancelBtn" class="flex-1 rounded-xl bg-slate-100 dark:bg-line py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200 transition hover:bg-slate-200 dark:hover:bg-slate-700">Cancel</button>
+          <button id="passcode-submit" type="button" data-i18n="signInBtn" class="flex-1 rounded-xl bg-amber-500 py-2.5 text-sm font-semibold text-white transition hover:bg-amber-400 disabled:opacity-50">Sign in</button>
         </div>
       </div>
     </div>
@@ -238,11 +279,11 @@
     <!-- US05 : Cancel Booking Confirmation Modal -->
     <div id="cancel-confirm-modal" class="hidden absolute inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/60 dark:bg-black/60 px-4 backdrop-blur-sm">
       <div class="w-full max-w-[320px] rounded-2xl bg-white dark:bg-panel p-5 shadow-2xl fade-in border border-slate-200 dark:border-line">
-        <h3 class="mb-2 text-lg font-bold text-slate-900 dark:text-white">Cancel this booking?</h3>
+        <h3 class="mb-2 text-lg font-bold text-slate-900 dark:text-white" data-i18n="cancelModalTitle">Cancel this booking?</h3>
         <p id="cancel-confirm-text" class="mb-4 text-sm text-slate-600 dark:text-slate-300"></p>
         <div class="flex gap-2">
-          <button id="cancel-confirm-no" type="button" class="flex-1 rounded-xl bg-slate-100 dark:bg-line py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200">Keep booking</button>
-          <button id="cancel-confirm-yes" type="button" class="flex-1 rounded-xl bg-red-500 py-2.5 text-sm font-semibold text-white hover:bg-red-400 disabled:opacity-50">Yes, cancel</button>
+          <button id="cancel-confirm-no" type="button" data-i18n="keepBookingBtn" class="flex-1 rounded-xl bg-slate-100 dark:bg-line py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200">Keep booking</button>
+          <button id="cancel-confirm-yes" type="button" data-i18n="yesCancelBtn" class="flex-1 rounded-xl bg-red-500 py-2.5 text-sm font-semibold text-white hover:bg-red-400 disabled:opacity-50">Yes, cancel</button>
         </div>
       </div>
     </div>
@@ -250,11 +291,11 @@
     <!-- US05 : Change Password Modal -->
     <div id="pw-modal" class="hidden absolute inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/60 dark:bg-black/60 px-4 backdrop-blur-sm">
       <div class="w-full max-w-[320px] rounded-2xl bg-white dark:bg-panel p-5 shadow-2xl fade-in border border-slate-200 dark:border-line">
-        <h3 class="mb-1 text-lg font-bold text-slate-900 dark:text-white">Change password</h3>
-        <p class="mb-4 text-xs text-slate-500 dark:text-slate-400">At least 12 characters with upper &amp; lower case, a number and a symbol.</p>
+        <h3 class="mb-1 text-lg font-bold text-slate-900 dark:text-white" data-i18n="changePwTitle">Change password</h3>
+        <p class="mb-4 text-xs text-slate-500 dark:text-slate-400" data-i18n="changePwRules">At least 12 characters with upper &amp; lower case, a number and a symbol.</p>
         
         <div class="relative mb-2">
-          <input type="password" id="pw-current" autocomplete="current-password" placeholder="Current password" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-ink pl-3 pr-10 py-3 text-sm outline-none focus:border-amber-500 transition-colors" />
+          <input type="password" id="pw-current" autocomplete="current-password" data-i18n-placeholder="placeholderCurPw" placeholder="Current password" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-ink pl-3 pr-10 py-3 text-sm outline-none focus:border-amber-500 transition-colors" />
           <button type="button" data-toggle-pw="pw-current" aria-label="Show password" class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
             <svg class="h-4 w-4 eye-open" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
             <svg class="h-4 w-4 eye-closed hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg>
@@ -262,7 +303,7 @@
         </div>
 
         <div class="relative mb-2">
-          <input type="password" id="pw-new" autocomplete="new-password" placeholder="New password" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-ink pl-3 pr-10 py-3 text-sm outline-none focus:border-amber-500 transition-colors" />
+          <input type="password" id="pw-new" autocomplete="new-password" data-i18n-placeholder="placeholderNewPw" placeholder="New password" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-ink pl-3 pr-10 py-3 text-sm outline-none focus:border-amber-500 transition-colors" />
           <button type="button" data-toggle-pw="pw-new" aria-label="Show password" class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
             <svg class="h-4 w-4 eye-open" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
             <svg class="h-4 w-4 eye-closed hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg>
@@ -270,7 +311,7 @@
         </div>
 
         <div class="relative mb-3">
-          <input type="password" id="pw-confirm" autocomplete="new-password" placeholder="Confirm new password" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-ink pl-3 pr-10 py-3 text-sm outline-none focus:border-amber-500 transition-colors" />
+          <input type="password" id="pw-confirm" autocomplete="new-password" data-i18n-placeholder="placeholderConfPw" placeholder="Confirm new password" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-ink pl-3 pr-10 py-3 text-sm outline-none focus:border-amber-500 transition-colors" />
           <button type="button" data-toggle-pw="pw-confirm" aria-label="Show password" class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
             <svg class="h-4 w-4 eye-open" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
             <svg class="h-4 w-4 eye-closed hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg>
@@ -279,8 +320,8 @@
 
         <p id="pw-msg" class="hidden mb-3 text-xs font-semibold"></p>
         <div class="flex gap-2">
-          <button id="pw-cancel" type="button" class="flex-1 rounded-xl bg-slate-100 dark:bg-line py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200">Cancel</button>
-          <button id="pw-save" type="button" class="flex-1 rounded-xl bg-amber-500 py-2.5 text-sm font-semibold text-white hover:bg-amber-400 disabled:opacity-50">Update</button>
+          <button id="pw-cancel" type="button" data-i18n="cancelBtn" class="flex-1 rounded-xl bg-slate-100 dark:bg-line py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200">Cancel</button>
+          <button id="pw-save" type="button" data-i18n="updateBtn" class="flex-1 rounded-xl bg-amber-500 py-2.5 text-sm font-semibold text-white hover:bg-amber-400 disabled:opacity-50">Update</button>
         </div>
       </div>
     </div>
@@ -290,40 +331,40 @@
       <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-panel p-5 shadow-2xl fade-in border border-slate-200 dark:border-line">
         <div class="mb-4 flex items-center justify-between">
           <div>
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Booking Details</h3>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white" data-i18n="bookingDetailsTitle">Booking Details</h3>
             <p id="modal-ref" class="text-xs font-bold text-amber-500"></p>
           </div>
           <span id="modal-time" class="rounded-full bg-amber-100 dark:bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-600 dark:text-amber-400"></span>
         </div>
         <div class="space-y-3 text-sm">
           <div>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Customer</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="customerLabel">Customer</p>
             <p id="modal-name" class="font-medium text-slate-900 dark:text-slate-200"></p>
           </div>
           <div>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Phone</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="phoneShortLabel">Phone</p>
             <p id="modal-phone" class="font-medium text-slate-900 dark:text-slate-200"></p>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Plate Number</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="plateLabel">Plate Number</p>
               <p id="modal-plate" class="font-medium uppercase text-slate-900 dark:text-slate-200"></p>
             </div>
             <div>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Car Model</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="carModelLabel">Car Model</p>
               <p id="modal-model" class="font-medium text-slate-900 dark:text-slate-200"></p>
             </div>
           </div>
           <div>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Service Type</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="serviceTypeLabel">Service Type</p>
             <p id="modal-service" class="font-medium text-slate-900 dark:text-slate-200"></p>
           </div>
           <div>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Notes</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="notesLabel">Notes</p>
             <p id="modal-notes" class="rounded-lg bg-slate-50 dark:bg-ink p-2 text-slate-700 dark:text-slate-300"></p>
           </div>
         </div>
-        <button id="close-modal-btn" type="button" class="mt-6 w-full rounded-xl bg-slate-100 dark:bg-line py-3 text-sm font-semibold text-slate-800 dark:text-slate-200 transition hover:bg-slate-200 dark:hover:bg-slate-700">
+        <button id="close-modal-btn" type="button" data-i18n="closeBtn" class="mt-6 w-full rounded-xl bg-slate-100 dark:bg-line py-3 text-sm font-semibold text-slate-800 dark:text-slate-200 transition hover:bg-slate-200 dark:hover:bg-slate-700">
           Close
         </button>
       </div>
@@ -355,17 +396,488 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
-// Delete: const analytics = getAnalytics(app);
-
-//if (location.hostname === "localhost" || location.hostname === "127.0.0.1") {
-//  connectFirestoreEmulator(db, "127.0.0.1", 8080);
-//  connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
-//}
 
     // Register PWA Service Worker
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(console.error);
     }
+
+    // ==========================================
+    // MULTI-LANGUAGE (i18n) SUPPORT: EN / MS / ZH
+    // ==========================================
+    const TRANSLATIONS = {
+      en: {
+        shortCode: "EN",
+        locale: "en-GB",
+        pageTitle: "AutoSlot — Workshop Booking",
+        brandSubtitle: "ISZ Auto Exhaust · Workshop bookings",
+        pickDate: "Pick a date",
+        availableSlots: "Available slots",
+        closedShort: "Closed",
+        closedTitle: "Closed on Fridays",
+        closedDesc: "The workshop is not taking bookings this day. Please choose another date.",
+        statusAvailable: "Available",
+        statusTaken: "Taken",
+        statusPassed: "Passed",
+        cancelMyBooking: "Cancel my booking",
+        staffPage: "Staff Page",
+        back: "← Back",
+        cancelSubtitle: "Enter your booking number and the phone number you booked with. Bookings can be cancelled up to 2 hours before the slot.",
+        bookingNumberLabel: "Booking number",
+        phoneNumberLabel: "Phone number",
+        placeholderRef: "e.g. AS-1029",
+        placeholderPhone: "e.g. 0123456789",
+        findMyBooking: "Find my booking",
+        confirmBookingTitle: "Confirm booking",
+        selectedSlot: "Selected slot",
+        nameLabel: "Name",
+        placeholderName: "Full name",
+        phoneLabel: "Phone Number",
+        plateLabel: "Plate Number",
+        placeholderPlate: "e.g. JQV 1234",
+        carModelLabel: "Car Model",
+        placeholderModel: "e.g. Honda Civic",
+        serviceTypeLabel: "Service Type",
+        selectService: "Select a service",
+        serviceGeneral: "General Service",
+        serviceExhaust: "Exhaust Repair",
+        serviceInspection: "Inspection",
+        notesLabel: "Notes",
+        optionalTag: "(optional)",
+        emailLabel: "Email",
+        emailSending: "Sending your confirmation to {email}… please wait a moment and keep this page open.",
+        emailSent: "Confirmation sent to {email}. Please check your inbox (and spam folder).",
+        emailFailed: "We couldn't send the confirmation email, but your booking is confirmed. Please save your booking number above.",
+        placeholderEmail: "e.g. name@example.com",
+        notifyHint: "We'll email your booking confirmation to this address. If you cancel, we'll email you a cancellation notice too.",
+        placeholderNotes: "Anything the mechanic should know",
+        privacyConsent: "I agree to AutoSlot storing my booking details and emailing me about this booking. Privacy consent is required to continue.",
+        confirmBookingBtn: "Confirm booking",
+        confirmingBtn: "Confirming...",
+        bookingConfirmedTitle: "Booking confirmed",
+        yourBookingRefIs: "Your booking reference is",
+        arriveEarlyNote: "Please arrive 10 minutes early. Save your booking reference for arrival check-in.",
+        backToHome: "Back to Home",
+        staffLiveView: "Staff Live View",
+        calendarTitle: "Calendar",
+        passwordBtn: "Password",
+        logOutBtn: "Log Out",
+        cancelABooking: "Cancel a booking",
+        placeholderStaffRef: "Reference e.g. AS-1029",
+        findBtn: "Find",
+        noBookingsOnDate: "No bookings on this date.",
+        platePrefix: "Plate",
+        statusBooked: "Booked",
+        staffLoginTitle: "Staff Login",
+        staffLoginSubtitle: "Sign in with your employee ID and password.",
+        employeeIdLabel: "Employee ID",
+        passwordLabel: "Password",
+        cancelBtn: "Cancel",
+        signInBtn: "Sign in",
+        cancelModalTitle: "Cancel this booking?",
+        keepBookingBtn: "Keep booking",
+        yesCancelBtn: "Yes, cancel",
+        changePwTitle: "Change password",
+        changePwRules: "At least 12 characters with upper & lower case, a number and a symbol.",
+        placeholderCurPw: "Current password",
+        placeholderNewPw: "New password",
+        placeholderConfPw: "Confirm new password",
+        updateBtn: "Update",
+        bookingDetailsTitle: "Booking Details",
+        customerLabel: "Customer",
+        phoneShortLabel: "Phone",
+        closeBtn: "Close",
+        noneProvided: "None provided",
+        cancelThisBookingBtn: "Cancel this booking",
+        custCancelPrompt: "Cancel this booking? The slot will be open for other customers.",
+        errSlotPassed: "This time slot has already passed. Please choose an upcoming slot.",
+        errSlotTaken: "Sorry, this slot was just booked by another customer or is no longer valid. Please pick another time.",
+        errNetworkSave: "Network error while saving your booking. You can safely click Confirm again.",
+        errInvalidRef: "Enter a valid reference, e.g. AS-1029.",
+        errInvalidBookingNum: "Enter a valid booking number, e.g. AS-1029.",
+        errInvalidPhoneSearch: "Enter the phone number you used when booking.",
+        errNoActiveBooking: "No active booking found for {ref}.",
+        errSearchConn: "Could not search. Check your connection and try again.",
+        msgStaffCancelled: "Booking {ref} cancelled. The slot is open again.",
+        errAlreadyCancelled: "{ref} was already cancelled.",
+        errNoPermission: "You don't have permission to cancel bookings.",
+        errCancelConn: "Could not cancel. Check your connection and try again.",
+        errCustNotFound: "We couldn't find a booking with that booking number and phone number. Please check both and try again.",
+        errCustTooLate: "This booking is less than {hours} hours away, so it can no longer be cancelled online. Please call or WhatsApp the workshop.",
+        msgCustCancelled: "Booking {ref} has been cancelled. The slot is open again.",
+        custCancelEmailNote: "A cancellation notice is being emailed to you.",
+        errCustCancelConn: "Could not cancel. Check your connection and try again, or call the workshop.",
+        staffCancelConfirmDesc: "{ref} for {name} on {date} at {time}. The slot will open up for other customers.",
+        errLoginEmpty: "Enter your employee ID and password.",
+        errLoginNetwork: "Network error. Check your connection and try again.",
+        errLoginDeactivated: "This account has been deactivated. Please contact your manager.",
+        errLoginLockout: "Too many attempts. Please wait 30 seconds.",
+        errLoginLockoutWait: "Too many attempts. Try again in {sec}s.",
+        errLoginInvalid: "Invalid employee ID or password.",
+        errPwMismatch: "New passwords do not match.",
+        errPwSame: "New password must be different from the current one.",
+        errPwNeeds: "Password needs: {problems}.",
+        pwProbLength: "at least 12 characters",
+        pwProbLower: "a lowercase letter",
+        pwProbUpper: "an uppercase letter",
+        pwProbDigit: "a number",
+        pwProbSymbol: "a symbol",
+        pwProbEmpId: "no employee ID inside it",
+        msgPwUpdated: "Password updated.",
+        errPwWrongCur: "Current password is incorrect.",
+        errPwFailed: "Could not update password. Try again.",
+        valEmailMsg: "Please enter a valid email address.",
+        valNameMsg: "Name can only contain letters and spaces (no numbers or symbols).",
+        valPhoneMsg: "Phone number must be digits only, 9 to 12 numbers (e.g. 0123456789)."
+      },
+      ms: {
+        shortCode: "BM",
+        locale: "ms-MY",
+        pageTitle: "AutoSlot — Tempahan Bengkel",
+        brandSubtitle: "ISZ Auto Exhaust · Tempahan bengkel",
+        pickDate: "Pilih tarikh",
+        availableSlots: "Slot tersedia",
+        closedShort: "Tutup",
+        closedTitle: "Tutup pada hari Jumaat",
+        closedDesc: "Bengkel tidak menerima tempahan pada hari ini. Sila pilih tarikh lain.",
+        statusAvailable: "Tersedia",
+        statusTaken: "Penuh",
+        statusPassed: "Tamat",
+        cancelMyBooking: "Batalkan tempahan saya",
+        staffPage: "Halaman Staf",
+        back: "← Kembali",
+        cancelSubtitle: "Masukkan nombor tempahan dan nombor telefon yang digunakan semasa menempah. Tempahan boleh dibatalkan sehingga 2 jam sebelum waktu slot.",
+        bookingNumberLabel: "Nombor tempahan",
+        phoneNumberLabel: "Nombor telefon",
+        placeholderRef: "cth. AS-1029",
+        placeholderPhone: "cth. 0123456789",
+        findMyBooking: "Cari tempahan saya",
+        confirmBookingTitle: "Sahkan tempahan",
+        selectedSlot: "Slot dipilih",
+        nameLabel: "Nama",
+        placeholderName: "Nama penuh",
+        phoneLabel: "Nombor Telefon",
+        plateLabel: "Nombor Plat",
+        placeholderPlate: "cth. JQV 1234",
+        carModelLabel: "Model Kereta",
+        placeholderModel: "cth. Honda Civic",
+        serviceTypeLabel: "Jenis Servis",
+        selectService: "Pilih jenis servis",
+        serviceGeneral: "Servis Am",
+        serviceExhaust: "Baiki Ekzos",
+        serviceInspection: "Pemeriksaan",
+        notesLabel: "Nota",
+        optionalTag: "(pilihan)",
+        emailLabel: "E-mel",
+        emailSending: "Menghantar pengesahan ke {email}… sila tunggu sebentar dan jangan tutup halaman ini.",
+        emailSent: "Pengesahan telah dihantar ke {email}. Sila semak peti masuk (dan folder spam) anda.",
+        emailFailed: "Kami tidak dapat menghantar e-mel pengesahan, tetapi tempahan anda telah disahkan. Sila simpan nombor tempahan anda di atas.",
+        placeholderEmail: "cth. nama@contoh.com",
+        notifyHint: "Kami akan e-mel pengesahan tempahan ke alamat ini. Jika anda membatalkan, kami juga akan e-mel notis pembatalan.",
+        placeholderNotes: "Sebarang maklumat tambahan untuk mekanik",
+        privacyConsent: "Saya bersetuju AutoSlot menyimpan butiran tempahan saya dan menghantar e-mel kepada saya mengenai tempahan ini. Persetujuan privasi diperlukan untuk meneruskan.",
+        confirmBookingBtn: "Sahkan tempahan",
+        confirmingBtn: "Mengesahkan...",
+        bookingConfirmedTitle: "Tempahan disahkan",
+        yourBookingRefIs: "Rujukan tempahan anda ialah",
+        arriveEarlyNote: "Sila tiba 10 minit lebih awal. Simpan rujukan tempahan anda untuk pendaftaran semasa ketibaan.",
+        backToHome: "Kembali ke Utama",
+        staffLiveView: "Paparan Langsung Staf",
+        calendarTitle: "Kalendar",
+        passwordBtn: "Kata Laluan",
+        logOutBtn: "Log Keluar",
+        cancelABooking: "Batalkan tempahan",
+        placeholderStaffRef: "Rujukan cth. AS-1029",
+        findBtn: "Cari",
+        noBookingsOnDate: "Tiada tempahan pada tarikh ini.",
+        platePrefix: "Plat",
+        statusBooked: "Ditempah",
+        staffLoginTitle: "Log Masuk Staf",
+        staffLoginSubtitle: "Log masuk menggunakan ID pekerja dan kata laluan anda.",
+        employeeIdLabel: "ID Pekerja",
+        passwordLabel: "Kata Laluan",
+        cancelBtn: "Batal",
+        signInBtn: "Log masuk",
+        cancelModalTitle: "Batalkan tempahan ini?",
+        keepBookingBtn: "Kekalkan tempahan",
+        yesCancelBtn: "Ya, batalkan",
+        changePwTitle: "Tukar kata laluan",
+        changePwRules: "Sekurang-kurangnya 12 aksara dengan huruf besar & kecil, nombor dan simbol.",
+        placeholderCurPw: "Kata laluan semasa",
+        placeholderNewPw: "Kata laluan baharu",
+        placeholderConfPw: "Sahkan kata laluan baharu",
+        updateBtn: "Kemas kini",
+        bookingDetailsTitle: "Butiran Tempahan",
+        customerLabel: "Pelanggan",
+        phoneShortLabel: "Telefon",
+        closeBtn: "Tutup",
+        noneProvided: "Tiada nota",
+        cancelThisBookingBtn: "Batalkan tempahan ini",
+        custCancelPrompt: "Batalkan tempahan ini? Slot akan dibuka semula untuk pelanggan lain.",
+        errSlotPassed: "Slot masa ini telah berlalu. Sila pilih slot yang akan datang.",
+        errSlotTaken: "Maaf, slot ini baru sahaja ditempah oleh pelanggan lain atau tidak lagi sah. Sila pilih masa lain.",
+        errNetworkSave: "Ralat rangkaian semasa menyimpan tempahan anda. Anda boleh klik Sahkan sekali lagi.",
+        errInvalidRef: "Masukkan rujukan yang sah, cth. AS-1029.",
+        errInvalidBookingNum: "Masukkan nombor tempahan yang sah, cth. AS-1029.",
+        errInvalidPhoneSearch: "Masukkan nombor telefon yang anda gunakan semasa menempah.",
+        errNoActiveBooking: "Tiada tempahan aktif ditemui untuk {ref}.",
+        errSearchConn: "Tidak dapat mencari. Semak sambungan internet anda dan cuba lagi.",
+        msgStaffCancelled: "Tempahan {ref} telah dibatalkan. Slot dibuka semula.",
+        errAlreadyCancelled: "{ref} telah pun dibatalkan.",
+        errNoPermission: "Anda tidak mempunyai kebenaran untuk membatalkan tempahan.",
+        errCancelConn: "Tidak dapat membatalkan. Semak sambungan internet anda dan cuba lagi.",
+        errCustNotFound: "Kami tidak menemui tempahan dengan nombor tempahan dan nombor telefon tersebut. Sila semak kedua-duanya dan cuba lagi.",
+        errCustTooLate: "Tempahan ini kurang daripada {hours} jam lagi, jadi ia tidak lagi boleh dibatalkan secara dalam talian. Sila hubungi atau WhatsApp bengkel.",
+        msgCustCancelled: "Tempahan {ref} telah dibatalkan. Slot dibuka semula.",
+        custCancelEmailNote: "Notis pembatalan sedang dihantar kepada anda melalui e-mel.",
+        errCustCancelConn: "Tidak dapat membatalkan. Semak sambungan anda dan cuba lagi, atau hubungi bengkel.",
+        staffCancelConfirmDesc: "{ref} untuk {name} pada {date} jam {time}. Slot akan dibuka semula untuk pelanggan lain.",
+        errLoginEmpty: "Masukkan ID pekerja dan kata laluan anda.",
+        errLoginNetwork: "Ralat rangkaian. Semak sambungan anda dan cuba lagi.",
+        errLoginDeactivated: "Akaun ini telah dinyahaktifkan. Sila hubungi pengurus anda.",
+        errLoginLockout: "Terlalu banyak percubaan. Sila tunggu 30 saat.",
+        errLoginLockoutWait: "Terlalu banyak percubaan. Cuba lagi dalam {sec}s.",
+        errLoginInvalid: "ID pekerja atau kata laluan tidak sah.",
+        errPwMismatch: "Kata laluan baharu tidak sepadan.",
+        errPwSame: "Kata laluan baharu mestilah berbeza daripada kata laluan semasa.",
+        errPwNeeds: "Kata laluan memerlukan: {problems}.",
+        pwProbLength: "sekurang-kurangnya 12 aksara",
+        pwProbLower: "huruf kecil",
+        pwProbUpper: "huruf besar",
+        pwProbDigit: "nombor",
+        pwProbSymbol: "simbol",
+        pwProbEmpId: "tiada ID pekerja di dalamnya",
+        msgPwUpdated: "Kata laluan dikemas kini.",
+        errPwWrongCur: "Kata laluan semasa tidak betul.",
+        errPwFailed: "Tidak dapat mengemas kini kata laluan. Cuba lagi.",
+        valEmailMsg: "Sila masukkan alamat e-mel yang sah.",
+        valNameMsg: "Nama hanya boleh mengandungi huruf dan ruang (tiada nombor atau simbol).",
+        valPhoneMsg: "Nombor telefon mestilah digit sahaja, 9 hingga 12 nombor (cth. 0123456789)."
+      },
+      zh: {
+        shortCode: "中文",
+        locale: "zh-CN",
+        pageTitle: "AutoSlot — 维修厂预约",
+        brandSubtitle: "ISZ Auto Exhaust · 维修厂在线预约",
+        pickDate: "选择日期",
+        availableSlots: "可预约时段",
+        closedShort: "休息",
+        closedTitle: "周五休息",
+        closedDesc: "维修厂当天不接受预约，请选择其他日期。",
+        statusAvailable: "可预约",
+        statusTaken: "已满",
+        statusPassed: "已过",
+        cancelMyBooking: "取消我的预约",
+        staffPage: "员工页面",
+        back: "← 返回",
+        cancelSubtitle: "请输入您的预约编号和预约时填写的手机号码。预约可在时段开始前 2 小时取消。",
+        bookingNumberLabel: "预约编号",
+        phoneNumberLabel: "手机号码",
+        placeholderRef: "例如 AS-1029",
+        placeholderPhone: "例如 0123456789",
+        findMyBooking: "查找我的预约",
+        confirmBookingTitle: "确认预约",
+        selectedSlot: "已选时段",
+        nameLabel: "姓名",
+        placeholderName: "请输入全名",
+        phoneLabel: "手机号码",
+        plateLabel: "车牌号码",
+        placeholderPlate: "例如 JQV 1234",
+        carModelLabel: "车型",
+        placeholderModel: "例如 Honda Civic",
+        serviceTypeLabel: "服务类型",
+        selectService: "请选择服务项目",
+        serviceGeneral: "常规保养",
+        serviceExhaust: "排气管维修",
+        serviceInspection: "车辆检查",
+        notesLabel: "备注",
+        optionalTag: "（选填）",
+        emailLabel: "电子邮箱",
+        emailSending: "正在将确认邮件发送到 {email}……请稍候，并保持此页面开启。",
+        emailSent: "确认邮件已发送到 {email}，请查看收件箱（及垃圾邮件文件夹）。",
+        emailFailed: "确认邮件发送失败，但您的预约已确认。请保存上方的预约编号。",
+        placeholderEmail: "例如 name@example.com",
+        notifyHint: "我们会将预约确认发送到此邮箱；如您取消预约，也会收到取消通知邮件。",
+        placeholderNotes: "需要告知技师的特别事项",
+        privacyConsent: "我同意 AutoSlot 保存预约信息，并通过电子邮件就本次预约与我联系。需勾选隐私同意书方可继续。",
+        confirmBookingBtn: "确认预约",
+        confirmingBtn: "正在提交...",
+        bookingConfirmedTitle: "预约已确认",
+        yourBookingRefIs: "您的预约编号为",
+        arriveEarlyNote: "请提前 10 分钟到店，并保存您的预约编号以便签到。",
+        backToHome: "返回首页",
+        staffLiveView: "员工实时视图",
+        calendarTitle: "预约日历",
+        passwordBtn: "修改密码",
+        logOutBtn: "退出登录",
+        cancelABooking: "取消预约",
+        placeholderStaffRef: "编号 例如 AS-1029",
+        findBtn: "查找",
+        noBookingsOnDate: "当天暂无预约。",
+        platePrefix: "车牌",
+        statusBooked: "已预约",
+        staffLoginTitle: "员工登录",
+        staffLoginSubtitle: "请使用您的员工编号和密码登录。",
+        employeeIdLabel: "员工编号",
+        passwordLabel: "密码",
+        cancelBtn: "取消",
+        signInBtn: "登录",
+        cancelModalTitle: "确定取消此预约？",
+        keepBookingBtn: "保留预约",
+        yesCancelBtn: "确认取消",
+        changePwTitle: "修改密码",
+        changePwRules: "至少 12 个字符，需包含大小写字母、数字和符号。",
+        placeholderCurPw: "当前密码",
+        placeholderNewPw: "新密码",
+        placeholderConfPw: "确认新密码",
+        updateBtn: "更新密码",
+        bookingDetailsTitle: "预约详情",
+        customerLabel: "客户姓名",
+        phoneShortLabel: "联系电话",
+        closeBtn: "关闭",
+        noneProvided: "无备注",
+        cancelThisBookingBtn: "取消此预约",
+        custCancelPrompt: "确定取消此预约？取消后该时段将重新开放给其他客户。",
+        errSlotPassed: "该时段已过，请选择其他即将开始的时段。",
+        errSlotTaken: "抱歉，该时段刚刚已被其他客户预约或已失效，请选择其他时间。",
+        errNetworkSave: "保存预约时出现网络错误，您可以安全地再次点击确认。",
+        errInvalidRef: "请输入有效的预约编号，例如 AS-1029。",
+        errInvalidBookingNum: "请输入有效的预约编号，例如 AS-1029。",
+        errInvalidPhoneSearch: "请输入您预约时使用的手机号码。",
+        errNoActiveBooking: "未找到编号为 {ref} 的有效预约。",
+        errSearchConn: "搜索失败，请检查网络连接后重试。",
+        msgStaffCancelled: "预约 {ref} 已取消，该时段已重新开放。",
+        errAlreadyCancelled: "{ref} 已被取消。",
+        errNoPermission: "您没有取消预约的权限。",
+        errCancelConn: "取消失败，请检查网络连接后重试。",
+        errCustNotFound: "未找到匹配的预约编号和手机号码，请核对后重试。",
+        errCustTooLate: "距离预约时间不足 {hours} 小时，无法在线取消。请致电或通过 WhatsApp 联系维修厂。",
+        msgCustCancelled: "预约 {ref} 已成功取消，该时段已重新开放。",
+        custCancelEmailNote: "取消通知邮件正在发送给您。",
+        errCustCancelConn: "取消失败，请检查网络连接后重试，或直接联系维修厂。",
+        staffCancelConfirmDesc: "客户 {name} 于 {date} {time} 的预约 ({ref})。取消后该时段将重新开放。",
+        errLoginEmpty: "请输入员工编号和密码。",
+        errLoginNetwork: "网络错误，请检查网络连接后重试。",
+        errLoginDeactivated: "该账号已停用，请联系管理人员。",
+        errLoginLockout: "尝试次数过多，请等待 30 秒后再试。",
+        errLoginLockoutWait: "尝试次数过多，请在 {sec} 秒后重试。",
+        errLoginInvalid: "员工编号或密码错误。",
+        errPwMismatch: "两次输入的新密码不一致。",
+        errPwSame: "新密码不能与当前密码相同。",
+        errPwNeeds: "密码必须包含：{problems}。",
+        pwProbLength: "至少12个字符",
+        pwProbLower: "小写字母",
+        pwProbUpper: "大写字母",
+        pwProbDigit: "数字",
+        pwProbSymbol: "符号",
+        pwProbEmpId: "不能包含员工编号",
+        msgPwUpdated: "密码已更新。",
+        errPwWrongCur: "当前密码不正确。",
+        errPwFailed: "无法更新密码，请重试。",
+        valEmailMsg: "请输入有效的电子邮箱地址。",
+        valNameMsg: "姓名只能包含字母和空格（不能包含数字或符号）。",
+        valPhoneMsg: "手机号码只能为数字，长度 9 至 12 位（例如 0123456789）。"
+      }
+    };
+
+    const SERVICE_KEY_MAP = {
+      "General Service": "serviceGeneral",
+      "Exhaust Repair": "serviceExhaust",
+      "Inspection": "serviceInspection"
+    };
+
+    const STATUS_KEY_MAP = {
+      "Booked": "statusBooked",
+      "Cancelled": "cancelBtn"
+    };
+
+    let currentLang = localStorage.getItem("autoslot_lang") || "en";
+    if (!TRANSLATIONS[currentLang]) currentLang = "en";
+
+    function t(key, vars = {}) {
+      const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
+      let str = dict[key] !== undefined ? dict[key] : (TRANSLATIONS.en[key] || key);
+      for (const [k, v] of Object.entries(vars)) {
+        str = str.replace(new RegExp(`\\{${k}\\}`, "g"), v);
+      }
+      return str;
+    }
+
+    function translateService(val) {
+      return SERVICE_KEY_MAP[val] ? t(SERVICE_KEY_MAP[val]) : val;
+    }
+
+    function translateStatus(val) {
+      return STATUS_KEY_MAP[val] ? t(STATUS_KEY_MAP[val]) : val;
+    }
+
+    window.__autoslotT = t;
+
+    function applyLanguage(lang) {
+      if (!TRANSLATIONS[lang]) return;
+      currentLang = lang;
+      localStorage.setItem("autoslot_lang", lang);
+      document.documentElement.lang = lang === "zh" ? "zh-Hans" : lang;
+
+      // Update corner button label & dropdown checkmarks
+      document.getElementById("current-lang-label").textContent = TRANSLATIONS[lang].shortCode;
+      document.querySelectorAll(".lang-option").forEach((btn) => {
+        const isMatch = btn.dataset.lang === lang;
+        btn.querySelector(".lang-check").classList.toggle("hidden", !isMatch);
+        btn.classList.toggle("text-amber-600", isMatch);
+        btn.classList.toggle("dark:text-amber-400", isMatch);
+      });
+
+      // Translate static text nodes
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        el.textContent = t(key);
+      });
+
+      // Translate input/textarea placeholders
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        el.placeholder = t(key);
+      });
+
+      // Re-render dynamic dates, slots, booking summary, and staff calendar if initialized
+      if (dates && dates.length > 0) {
+        renderDates();
+        renderSlots();
+        if (selectedSlot) {
+          bookingSlotSummary.textContent = `${longDate(selectedSlot.dateItem.date)} · ${selectedSlot.slot.time} – ${selectedSlot.slot.end}`;
+        }
+        renderStaffDates();
+        renderStaffBookings();
+      }
+    }
+
+    // Language Dropdown Toggle Handlers
+    const langToggleBtn = document.getElementById("lang-toggle-btn");
+    const langDropdown = document.getElementById("lang-dropdown");
+    const langMenuWrap = document.getElementById("lang-menu-wrap");
+
+    langToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = langDropdown.classList.contains("hidden");
+      langDropdown.classList.toggle("hidden", !willOpen);
+      langToggleBtn.setAttribute("aria-expanded", String(willOpen));
+    });
+
+    document.querySelectorAll(".lang-option").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyLanguage(btn.dataset.lang);
+        langDropdown.classList.add("hidden");
+        langToggleBtn.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!langMenuWrap.contains(e.target)) {
+        langDropdown.classList.add("hidden");
+        langToggleBtn.setAttribute("aria-expanded", "false");
+      }
+    });
 
     // SLOT DATA MODEL & PLACEHOLDER SETTINGS
     const DEFAULT_SETTINGS = {
@@ -396,7 +908,7 @@ const auth = getAuth(app);
         const h24 = String(Math.floor(t / 60)).padStart(2, "0");
         const m = String(t % 60).padStart(2, "0");
         slots.push({
-          id24: `${h24}-${m}`,          // Used for deterministic Firestore Doc ID (e.g., "10-30")
+          id24: `${h24}-${m}`,
           hour24: Math.floor(t / 60),
           minute24: t % 60,
           time: format12Hour(t),
@@ -407,7 +919,6 @@ const auth = getAuth(app);
       return slots;
     }
 
-    // Load or seed settings/workshop in Firestore
     async function initWorkshopSettings() {
       SLOT_TIMES = generateSlotTimes(workshopSettings);
       try {
@@ -417,7 +928,6 @@ const auth = getAuth(app);
           workshopSettings = { ...DEFAULT_SETTINGS, ...snap.data() };
           SLOT_TIMES = generateSlotTimes(workshopSettings);
         } else {
-          // Seed initial placeholder settings document in Firestore so it's visible in Console
           await setDoc(settingsRef, DEFAULT_SETTINGS);
         }
       } catch (err) {
@@ -473,13 +983,11 @@ const auth = getAuth(app);
     let staffSelectedDateIndex = 0;
     let selectedSlot = null;
 
-    // Live Firestore state for active view
     let liveHomeBookings = [];
     let liveStaffBookings = [];
     let unsubHome = null;
     let unsubStaff = null;
 
-    // Retry idempotency state (prevents duplicate writes if user retries after network blip)
     let activeAttemptKey = null;
     let cachedSuccessRef = null;
 
@@ -508,9 +1016,14 @@ const auth = getAuth(app);
       return idx === -1 ? 0 : idx;
     }
 
-    function weekdayShort(d) { return d.toLocaleDateString("en-GB", { weekday: "short" }); }
+    function getLocale() {
+      return TRANSLATIONS[currentLang]?.locale || "en-GB";
+    }
+
+    function weekdayShort(d) { return d.toLocaleDateString(getLocale(), { weekday: "short" }); }
+    function monthShort(d) { return d.toLocaleDateString(getLocale(), { month: "short" }); }
     function longDate(d) {
-      return d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      return d.toLocaleDateString(getLocale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
     }
 
     function buildSlotDateObject(dateItem, slot) {
@@ -576,7 +1089,7 @@ const auth = getAuth(app);
         btn.innerHTML = `
           <div class="text-[10px] font-semibold uppercase">${weekdayShort(item.date)}</div>
           <div class="text-lg font-extrabold leading-tight">${item.date.getDate()}</div>
-          <div class="text-[10px] ${item.closed ? "font-semibold" : ""}">${item.closed ? "Closed" : item.date.toLocaleDateString("en-GB", { month: "short" })}</div>
+          <div class="text-[10px] ${item.closed ? "font-semibold" : ""}">${item.closed ? t("closedShort") : monthShort(item.date)}</div>
         `;
 
         btn.addEventListener("click", () => {
@@ -624,7 +1137,7 @@ const auth = getAuth(app);
             : "border-emerald-200 bg-emerald-50 hover:border-emerald-300 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:hover:border-emerald-400 shadow-sm"
         ].join(" ");
 
-        const statusLabel = isTaken ? "Taken" : isPast ? "Passed" : "Available";
+        const statusLabel = isTaken ? t("statusTaken") : isPast ? t("statusPassed") : t("statusAvailable");
 
         btn.innerHTML = `
           <div class="text-sm font-bold ${isDisabled ? "" : "text-slate-900 dark:text-white"}">${slot.time}</div>
@@ -650,6 +1163,136 @@ const auth = getAuth(app);
       showScreen("booking");
     }
 
+    // ==========================================
+    // EMAIL NOTICES (free, no server) - sent from the browser through EmailJS
+    // Set these three values after creating your free EmailJS account (see NOTIFICATIONS_SETUP.md).
+    // The public key is designed to be public; restrict it to your domain in the EmailJS dashboard.
+    // ==========================================
+    const EMAILJS = {
+      serviceId: "service_6aa4yn2",
+      templateId: "template_vhz16ru",
+      publicKey: "XDWEiN6edZYifcYYx",
+      business: "ISZ Auto Exhaust"
+    };
+
+    const EMAIL_COPY = {
+      en: {
+        labels: { ref: "Booking number", date: "Date", time: "Time", service: "Service" },
+        hello: "Dear {name},", signoff: "Kind regards,",
+        autoNote: "This is an automated message. Please do not reply to this email.",
+        confirmed: { subject: "Booking confirmed - {ref} | {biz}", badge: "BOOKING CONFIRMED",
+          intro: "Thank you for booking with {biz}. Your appointment is confirmed - here are your details:",
+          outro: "Please arrive 10 minutes early and quote your booking number at check-in. If you need to cancel, you can do so on our booking page up to 2 hours before your slot using \"Cancel my booking\" (booking number + phone number)." },
+        cancelledByCustomer: { subject: "Booking cancelled - {ref} | {biz}", badge: "BOOKING CANCELLED",
+          intro: "This is to confirm that you have cancelled your booking with {biz}. The cancelled booking was:",
+          outro: "Your slot has been released. You are welcome to book a new appointment on our booking page at any time." },
+        cancelledByStaff: { subject: "Booking cancelled - {ref} | {biz}", badge: "BOOKING CANCELLED",
+          intro: "We are sorry to let you know that your booking with {biz} has been cancelled by the workshop. The cancelled booking was:",
+          outro: "We apologise for the inconvenience. Please contact us or make a new booking on our booking page at a time that suits you." }
+      },
+      ms: {
+        labels: { ref: "Nombor tempahan", date: "Tarikh", time: "Masa", service: "Perkhidmatan" },
+        hello: "Salam {name},", signoff: "Yang benar,",
+        autoNote: "Ini ialah mesej automatik. Sila jangan balas e-mel ini.",
+        confirmed: { subject: "Tempahan disahkan - {ref} | {biz}", badge: "TEMPAHAN DISAHKAN",
+          intro: "Terima kasih kerana membuat tempahan dengan {biz}. Temujanji anda telah disahkan - berikut butirannya:",
+          outro: "Sila tiba 10 minit lebih awal dan nyatakan nombor tempahan anda semasa pendaftaran. Jika anda perlu membatalkan, anda boleh berbuat demikian di laman tempahan kami sehingga 2 jam sebelum slot anda melalui \"Batalkan tempahan saya\" (nombor tempahan + nombor telefon)." },
+        cancelledByCustomer: { subject: "Tempahan dibatalkan - {ref} | {biz}", badge: "TEMPAHAN DIBATALKAN",
+          intro: "Ini adalah untuk mengesahkan bahawa anda telah membatalkan tempahan anda dengan {biz}. Tempahan yang dibatalkan:",
+          outro: "Slot anda telah dilepaskan. Anda dialu-alukan membuat tempahan baharu di laman tempahan kami pada bila-bila masa." },
+        cancelledByStaff: { subject: "Tempahan dibatalkan - {ref} | {biz}", badge: "TEMPAHAN DIBATALKAN",
+          intro: "Dukacita dimaklumkan bahawa tempahan anda dengan {biz} telah dibatalkan oleh pihak bengkel. Tempahan yang dibatalkan:",
+          outro: "Kami memohon maaf atas kesulitan ini. Sila hubungi kami atau buat tempahan baharu di laman tempahan kami pada masa yang sesuai." }
+      },
+      zh: {
+        labels: { ref: "预约编号", date: "日期", time: "时间", service: "服务项目" },
+        hello: "尊敬的 {name}，", signoff: "此致，",
+        autoNote: "这是一封自动发送的邮件，请勿直接回复。",
+        confirmed: { subject: "预约成功 - {ref} | {biz}", badge: "预约已确认",
+          intro: "感谢您在 {biz} 预约。您的预约已确认，详情如下：",
+          outro: "请提前 10 分钟到店，并在签到时出示您的预约编号。如需取消，可在预约时段开始前 2 小时，通过预约页面的“取消我的预约”（预约编号 + 手机号码）自助取消。" },
+        cancelledByCustomer: { subject: "预约已取消 - {ref} | {biz}", badge: "预约已取消",
+          intro: "此消息用于确认您已取消在 {biz} 的预约。已取消的预约如下：",
+          outro: "您的时段已释放。欢迎随时通过预约页面重新预约。" },
+        cancelledByStaff: { subject: "预约已取消 - {ref} | {biz}", badge: "预约已取消",
+          intro: "很抱歉通知您，您在 {biz} 的预约已被维修厂取消。已取消的预约如下：",
+          outro: "对由此造成的不便，我们深表歉意。请与我们联系，或通过预约页面选择合适的时间重新预约。" }
+      }
+    };
+
+    function emailDate(dateKey, lang) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateKey || ""));
+      if (!m) return String(dateKey || "");
+      return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(TRANSLATIONS[lang].locale, {
+        weekday: "long", day: "numeric", month: "long", year: "numeric"
+      });
+    }
+
+    /** kind: "confirmed" | "cancelled". b: booking data (+ cancelledBy for cancellations). Never throws. */
+    async function sendNoticeEmail(kind, b) {
+      const to = String(b.email || "").trim();
+      if (!to) return null;
+      if (!EMAILJS.publicKey || EMAILJS.publicKey.startsWith("YOUR_")) {
+        console.info("Email notices are not configured yet (see EMAILJS settings in indexCopy.html).");
+        return null;
+      }
+      const lang = EMAIL_COPY[b.lang] ? b.lang : (EMAIL_COPY[currentLang] ? currentLang : "en");
+      const c = EMAIL_COPY[lang];
+      const block = kind === "confirmed" ? c.confirmed
+        : b.cancelledBy === "customer" ? c.cancelledByCustomer : c.cancelledByStaff;
+      const fill = (str) => str.replace("{ref}", b.bookingRef).replace("{biz}", EMAILJS.business).replace("{name}", b.name);
+      try {
+        const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            service_id: EMAILJS.serviceId,
+            template_id: EMAILJS.templateId,
+            user_id: EMAILJS.publicKey,
+            template_params: {
+              to_email: to,
+              subject: fill(block.subject),
+              business: EMAILJS.business,
+              badge: block.badge,
+              badge_color: kind === "confirmed" ? "#059669" : "#dc2626",
+              greeting: fill(c.hello),
+              intro: fill(block.intro),
+              label_ref: c.labels.ref, ref: b.bookingRef,
+              label_date: c.labels.date, date: emailDate(b.dateKey, lang),
+              label_time: c.labels.time, time: b.end ? `${b.time} - ${b.end}` : b.time,
+              label_service: c.labels.service, service: TRANSLATIONS[lang][SERVICE_KEY_MAP[b.service]] || b.service,
+              outro: block.outro,
+              signoff: c.signoff,
+              auto_note: c.autoNote
+            }
+          })
+        });
+        if (!res.ok) throw new Error(`EmailJS ${res.status}: ${await res.text()}`);
+        return true;
+      } catch (err) {
+        console.warn("Email notice failed:", err.message);
+        return false;
+      }
+    }
+
+    // "Sending your confirmation... please wait" box on the success screen
+    let emailNoteToken = 0;
+    function setEmailNote(state, email) {
+      const box = document.getElementById("notify-success-note");
+      if (state === "hidden") { box.classList.add("hidden"); box.classList.remove("flex"); return; }
+      const sending = state === "sending";
+      const ok = state === "sent";
+      document.getElementById("notify-text").textContent =
+        t(sending ? "emailSending" : ok ? "emailSent" : "emailFailed", { email });
+      document.getElementById("notify-spinner").classList.toggle("hidden", !sending);
+      const icon = document.getElementById("notify-icon");
+      icon.classList.toggle("hidden", sending);
+      icon.textContent = ok ? "\u2713" : "!";
+      icon.style.color = ok ? "#059669" : "#dc2626";
+      box.classList.remove("hidden");
+      box.classList.add("flex");
+    }
+
     // ATOMIC TRANSACTION + IDEMPOTENCY SUBMIT
     bookingForm.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -657,7 +1300,6 @@ const auth = getAuth(app);
 
       bookingErrorBanner.classList.add("hidden");
 
-      // Prevent duplicate submissions if user clicks retry after an already-succeeded request
       if (cachedSuccessRef) {
         bookingNumberEl.textContent = cachedSuccessRef;
         bookingFormWrap.classList.add("hidden");
@@ -668,7 +1310,7 @@ const auth = getAuth(app);
 
       const slotDateObj = buildSlotDateObject(selectedSlot.dateItem, selectedSlot.slot);
       if (slotDateObj <= new Date()) {
-        bookingErrorBanner.textContent = "This time slot has already passed. Please choose an upcoming slot.";
+        bookingErrorBanner.textContent = t("errSlotPassed");
         bookingErrorBanner.classList.remove("hidden");
         return;
       }
@@ -677,24 +1319,26 @@ const auth = getAuth(app);
       const docId = `${selectedSlot.dateItem.key}_${selectedSlot.slot.id24}`;
       const bookingRefDoc = doc(db, "bookings", docId);
       const generatedRef = `#AS-${1000 + Math.floor(Math.random() * 9000)}`;
+      const customerEmail = String(formData.get("email") || "").trim().toLowerCase();
+      let createdNow = false; // true only when THIS attempt wrote the booking (not an idempotent retry)
 
       submitBookingBtn.disabled = true;
-      submitBookingBtn.textContent = "Confirming...";
+      submitBookingBtn.textContent = t("confirmingBtn");
 
       try {
         const finalRef = await runTransaction(db, async (transaction) => {
+          createdNow = false;
           const existingSnap = await transaction.get(bookingRefDoc);
 
           if (existingSnap.exists()) {
             const existingData = existingSnap.data();
-            // Same submission retried after transient network interruption -> return existing reference idempotently
             if (existingData.idempotencyKey === activeAttemptKey) {
               return existingData.bookingRef;
             }
-            // Another user already booked this slot (simultaneous race or out-of-date page)
             throw new Error("SLOT_TAKEN");
           }
 
+          createdNow = true;
           transaction.set(bookingRefDoc, {
             bookingRef: generatedRef,
             idempotencyKey: activeAttemptKey,
@@ -710,6 +1354,8 @@ const auth = getAuth(app);
             model: String(formData.get("model")).trim(),
             service: String(formData.get("service")),
             notes: String(formData.get("notes") || "").trim(),
+            lang: currentLang, // language of the email notices
+            ...(customerEmail ? { email: customerEmail } : {}),
             createdAt: serverTimestamp()
           });
 
@@ -717,6 +1363,23 @@ const auth = getAuth(app);
         });
 
         cachedSuccessRef = finalRef;
+        const myNoteToken = ++emailNoteToken;
+        if (createdNow && customerEmail) {
+          // The booking is already saved. An email problem must never affect it - we only report the result.
+          setEmailNote("sending", customerEmail);
+          sendNoticeEmail("confirmed", {
+            email: customerEmail, lang: currentLang, bookingRef: finalRef,
+            name: String(formData.get("name")).trim(),
+            dateKey: selectedSlot.dateItem.key,
+            time: selectedSlot.slot.time, end: selectedSlot.slot.end,
+            service: String(formData.get("service"))
+          }).then((result) => {
+            if (myNoteToken !== emailNoteToken) return; // customer already moved on to another booking
+            setEmailNote(result === null ? "hidden" : result ? "sent" : "failed", customerEmail);
+          });
+        } else {
+          setEmailNote("hidden");
+        }
         bookingNumberEl.textContent = finalRef;
         bookingFormWrap.classList.add("hidden");
         successWrap.classList.remove("hidden");
@@ -724,14 +1387,14 @@ const auth = getAuth(app);
         window.scrollTo(0, 0);
       } catch (err) {
         if (err.message === "SLOT_TAKEN" || err.code === "permission-denied") {
-          bookingErrorBanner.textContent = "Sorry, this slot was just booked by another customer or is no longer valid. Please pick another time.";
+          bookingErrorBanner.textContent = t("errSlotTaken");
         } else {
-          bookingErrorBanner.textContent = "Network error while saving your booking. You can safely click Confirm again.";
+          bookingErrorBanner.textContent = t("errNetworkSave");
         }
         bookingErrorBanner.classList.remove("hidden");
       } finally {
         submitBookingBtn.disabled = false;
-        submitBookingBtn.textContent = "Confirm booking";
+        submitBookingBtn.textContent = t("confirmBookingBtn");
       }
     });
 
@@ -753,7 +1416,7 @@ const auth = getAuth(app);
         btn.innerHTML = `
           <div class="text-[10px] font-semibold uppercase">${weekdayShort(item.date)}</div>
           <div class="text-lg font-extrabold leading-tight">${item.date.getDate()}</div>
-          <div class="text-[10px]">${item.date.toLocaleDateString("en-GB", { month: "short" })}</div>
+          <div class="text-[10px]">${monthShort(item.date)}</div>
         `;
 
         btn.addEventListener("click", () => {
@@ -772,7 +1435,7 @@ const auth = getAuth(app);
       staffSelectedDateLabel.textContent = longDate(selectedStaffDate.date);
 
       if (selectedStaffDate.closed || liveStaffBookings.length === 0) {
-        staffBookingsEl.innerHTML = `<p class="text-sm text-slate-500 dark:text-slate-400 mt-4 text-center">No bookings on this date.</p>`;
+        staffBookingsEl.innerHTML = `<p class="text-sm text-slate-500 dark:text-slate-400 mt-4 text-center">${escapeHtml(t("noBookingsOnDate"))}</p>`;
         return;
       }
 
@@ -783,10 +1446,10 @@ const auth = getAuth(app);
         article.innerHTML = `
           <div class="flex items-center justify-between">
             <p class="text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(b.time)} <span class="ml-1.5 text-xs font-semibold text-amber-500">${escapeHtml(b.bookingRef)}</span></p>
-            <span class="rounded-full bg-amber-100 dark:bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400">${escapeHtml(b.status)}</span>
+            <span class="rounded-full bg-amber-100 dark:bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400">${escapeHtml(translateStatus(b.status))}</span>
           </div>
           <p class="mt-2 text-sm font-medium text-slate-800 dark:text-slate-200">${escapeHtml(b.name)}</p>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Plate ${escapeHtml(b.plate)} · ${escapeHtml(b.service)}</p>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">${escapeHtml(t("platePrefix"))} ${escapeHtml(b.plate)} · ${escapeHtml(translateService(b.service))}</p>
         `;
         article.addEventListener("click", () => openStaffModal(b));
         staffBookingsEl.appendChild(article);
@@ -800,8 +1463,8 @@ const auth = getAuth(app);
       document.getElementById("modal-phone").textContent = bookingData.phone;
       document.getElementById("modal-plate").textContent = bookingData.plate;
       document.getElementById("modal-model").textContent = bookingData.model;
-      document.getElementById("modal-service").textContent = bookingData.service;
-      document.getElementById("modal-notes").textContent = bookingData.notes || "None provided";
+      document.getElementById("modal-service").textContent = translateService(bookingData.service);
+      document.getElementById("modal-notes").textContent = bookingData.notes || t("noneProvided");
       staffModal.classList.remove("hidden");
     }
 
@@ -826,7 +1489,6 @@ const auth = getAuth(app);
 
     passcodeCancel.addEventListener("click", () => passcodeModal.classList.add("hidden"));
 
-    // Show/hide password toggle for all password fields
     document.querySelectorAll("[data-toggle-pw]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const input = document.getElementById(btn.dataset.togglePw);
@@ -849,8 +1511,8 @@ const auth = getAuth(app);
       });
     }
 
-    // ---------- US05 : STAFF AUTH (employee ID + password, verified against /employees) ----------
-    const STAFF_EMAIL_DOMAIN = "staff.autoslot.app"; // Auth stores the employee ID as <id>@this-domain
+    // ---------- US05 : STAFF AUTH ----------
+    const STAFF_EMAIL_DOMAIN = "staff.autoslot.app";
     const EMP_ID_RE = /^[a-z0-9-]{3,20}$/;
     const MAX_ATTEMPTS = 5;
     const LOCKOUT_MS = 30000;
@@ -870,38 +1532,35 @@ const auth = getAuth(app);
       passcodeError.classList.remove("hidden");
     }
 
-    // Password policy: 12+ chars, upper, lower, digit, symbol, must not contain the employee ID
     function validatePassword(pw, empId) {
       const problems = [];
-      if (pw.length < 12) problems.push("at least 12 characters");
-      if (!/[a-z]/.test(pw)) problems.push("a lowercase letter");
-      if (!/[A-Z]/.test(pw)) problems.push("an uppercase letter");
-      if (!/[0-9]/.test(pw)) problems.push("a number");
-      if (!/[^A-Za-z0-9]/.test(pw)) problems.push("a symbol");
-      if (empId && pw.toLowerCase().includes(empId)) problems.push("no employee ID inside it");
+      if (pw.length < 12) problems.push(t("pwProbLength"));
+      if (!/[a-z]/.test(pw)) problems.push(t("pwProbLower"));
+      if (!/[A-Z]/.test(pw)) problems.push(t("pwProbUpper"));
+      if (!/[0-9]/.test(pw)) problems.push(t("pwProbDigit"));
+      if (!/[^A-Za-z0-9]/.test(pw)) problems.push(t("pwProbSymbol"));
+      if (empId && pw.toLowerCase().includes(empId)) problems.push(t("pwProbEmpId"));
       return problems;
     }
 
     async function handleStaffLogin() {
       const now = Date.now();
       if (now < lockedUntil) {
-        showLoginError(`Too many attempts. Try again in ${Math.ceil((lockedUntil - now) / 1000)}s.`);
+        showLoginError(t("errLoginLockoutWait", { sec: Math.ceil((lockedUntil - now) / 1000) }));
         return;
       }
       const empId = loginIdInput.value.trim().toLowerCase();
       const pw = passcodeInput.value;
       if (!EMP_ID_RE.test(empId) || !pw) {
-        showLoginError("Enter your employee ID and password.");
+        showLoginError(t("errLoginEmpty"));
         return;
       }
 
       passcodeSubmit.disabled = true;
       try {
-        // Session-only login so a shared phone doesn't stay signed in
         await setPersistence(auth, browserSessionPersistence);
         await signInWithEmailAndPassword(auth, toStaffEmail(empId), pw);
 
-        // Safety check: the ID must exist in /employees and be active
         const empSnap = await getDoc(doc(db, "employees", empId));
         if (!empSnap.exists()) {
           await signOut(auth);
@@ -922,17 +1581,17 @@ const auth = getAuth(app);
         showScreen("staff");
       } catch (err) {
         if (err.code === "auth/network-request-failed") {
-          showLoginError("Network error. Check your connection and try again.");
+          showLoginError(t("errLoginNetwork"));
         } else if (err.code === "app/deactivated" || err.code === "auth/user-disabled") {
-          showLoginError("This account has been deactivated. Please contact your manager.");
+          showLoginError(t("errLoginDeactivated"));
         } else {
           failedAttempts += 1;
           if (failedAttempts >= MAX_ATTEMPTS) {
             lockedUntil = Date.now() + LOCKOUT_MS;
             failedAttempts = 0;
-            showLoginError("Too many attempts. Please wait 30 seconds.");
+            showLoginError(t("errLoginLockout"));
           } else {
-            showLoginError("Invalid employee ID or password."); // same message for every failure
+            showLoginError(t("errLoginInvalid"));
           }
         }
       } finally {
@@ -965,7 +1624,7 @@ const auth = getAuth(app);
     const cancelConfirmText = document.getElementById("cancel-confirm-text");
     const cancelYesBtn = document.getElementById("cancel-confirm-yes");
     const cancelNoBtn = document.getElementById("cancel-confirm-no");
-    let pendingCancel = null; // { docId, ref }
+    let pendingCancel = null;
 
     function escapeHtml(v) {
       return String(v ?? "").replace(/[&<>"']/g, (c) => (
@@ -973,7 +1632,6 @@ const auth = getAuth(app);
       ));
     }
 
-    // Accepts "AS-1029", "#as-1029", "AS1029" -> "#AS-1029"
     function normalizeRef(input) {
       const m = input.toUpperCase().replace(/\s/g, "").match(/^#?AS-?(\d{4})$/);
       return m ? `#AS-${m[1]}` : null;
@@ -997,7 +1655,6 @@ const auth = getAuth(app);
       const b = docSnap.data();
       const card = document.createElement("div");
       card.className = "rounded-xl border border-slate-200 dark:border-line bg-white dark:bg-ink px-3 py-3";
-
       const addLine = (text, cls) => {
         const p = document.createElement("p");
         p.className = cls;
@@ -1006,16 +1663,20 @@ const auth = getAuth(app);
       };
       addLine(`${b.bookingRef} · ${b.dateKey} · ${b.time}`, "text-sm font-bold text-slate-900 dark:text-white");
       addLine(`${b.name} · ${b.phone}`, "mt-1 text-sm text-slate-700 dark:text-slate-200");
-      addLine(`${b.plate} · ${b.model} · ${b.service}`, "mt-0.5 text-xs text-slate-500 dark:text-slate-400");
+      addLine(`${b.plate} · ${b.model} · ${translateService(b.service)}`, "mt-0.5 text-xs text-slate-500 dark:text-slate-400");
 
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "mt-3 w-full rounded-xl border border-red-500/60 py-2 text-sm font-semibold text-red-500 hover:bg-red-500/10 transition";
-      btn.textContent = "Cancel booking";
+      btn.textContent = t("cancelABooking");
       btn.addEventListener("click", () => {
         pendingCancel = { docId: docSnap.id, ref: b.bookingRef };
-        cancelConfirmText.textContent =
-          `${b.bookingRef} for ${b.name} on ${b.dateKey} at ${b.time}. The slot will open up for other customers.`;
+        cancelConfirmText.textContent = t("staffCancelConfirmDesc", {
+          ref: b.bookingRef,
+          name: b.name,
+          date: b.dateKey,
+          time: b.time
+        });
         cancelModal.classList.remove("hidden");
       });
       card.appendChild(btn);
@@ -1027,21 +1688,20 @@ const auth = getAuth(app);
       cancelResults.innerHTML = "";
       const ref = normalizeRef(cancelRefInput.value);
       if (!ref) {
-        cancelMessage("Enter a valid reference, e.g. AS-1029.", false);
+        cancelMessage(t("errInvalidRef"), false);
         return;
       }
       cancelFindBtn.disabled = true;
       try {
         const snap = await getDocs(query(collection(db, "bookings"), where("bookingRef", "==", ref)));
         if (snap.empty) {
-          cancelMessage(`No active booking found for ${ref}.`, false);
+          cancelMessage(t("errNoActiveBooking", { ref }), false);
           return;
         }
-        // References are random, so two bookings could share one: list each so staff pick the right one
         snap.docs.sort((a, b) => a.id.localeCompare(b.id)).forEach(renderCancelResult);
       } catch (err) {
         console.error("Find booking failed:", err.code, err.message);
-        cancelMessage("Could not search. Check your connection and try again.", false);
+        cancelMessage(t("errSearchConn"), false);
       } finally {
         cancelFindBtn.disabled = false;
       }
@@ -1053,10 +1713,9 @@ const auth = getAuth(app);
       cancelYesBtn.disabled = true;
       try {
         const bookingDoc = doc(db, "bookings", docId);
-        await runTransaction(db, async (tx) => {
+        const cancelledData = await runTransaction(db, async (tx) => {
           const snap = await tx.get(bookingDoc);
           if (!snap.exists()) throw Object.assign(new Error("gone"), { code: "app/already-cancelled" });
-          // Keep a record of who cancelled what, then free the slot
           tx.set(doc(db, "cancelledBookings", `${docId}_${Date.now()}`), {
             ...snap.data(),
             status: "Cancelled",
@@ -1064,17 +1723,19 @@ const auth = getAuth(app);
             cancelledAt: serverTimestamp()
           });
           tx.delete(bookingDoc);
+          return snap.data();
         });
         clearCancelUI();
-        cancelMessage(`Booking ${ref} cancelled. The slot is open again.`, true);
+        cancelMessage(t("msgStaffCancelled", { ref }), true);
+        sendNoticeEmail("cancelled", { ...cancelledData, cancelledBy: "staff" });
       } catch (err) {
         console.error("Cancel failed:", err.code, err.message);
         cancelModal.classList.add("hidden");
         cancelResults.innerHTML = "";
         cancelMessage(
-          err.code === "app/already-cancelled" ? `${ref} was already cancelled.`
-          : err.code === "permission-denied" ? "You don't have permission to cancel bookings."
-          : "Could not cancel. Check your connection and try again.",
+          err.code === "app/already-cancelled" ? t("errAlreadyCancelled", { ref })
+          : err.code === "permission-denied" ? t("errNoPermission")
+          : t("errCancelConn"),
           false
         );
       } finally {
@@ -1091,7 +1752,7 @@ const auth = getAuth(app);
     cancelNoBtn.addEventListener("click", () => { cancelModal.classList.add("hidden"); pendingCancel = null; });
 
     // US06 : CUSTOMER CANCEL (booking number + phone number) ----------
-    const CANCEL_CUTOFF_HOURS = 2; // agreed in team chat; confirm final value with the owner
+    const CANCEL_CUTOFF_HOURS = 2;
     const custCancelRef = document.getElementById("cust-cancel-ref");
     const custCancelPhone = document.getElementById("cust-cancel-phone");
     const custCancelFindBtn = document.getElementById("cust-cancel-find-btn");
@@ -1123,29 +1784,29 @@ const auth = getAuth(app);
         card.appendChild(p);
       };
       line(`${b.bookingRef} · ${b.dateKey} · ${b.time}`, "text-sm font-bold text-slate-900 dark:text-white");
-      line(`${b.service}`, "mt-1 text-sm text-slate-700 dark:text-slate-200");
+      line(`${translateService(b.service)}`, "mt-1 text-sm text-slate-700 dark:text-slate-200");
       line(`${b.plate} · ${b.model}`, "mt-0.5 text-xs text-slate-500 dark:text-slate-400");
 
       const cancelBtn = document.createElement("button");
       cancelBtn.type = "button";
       cancelBtn.className = "mt-4 w-full rounded-xl border border-red-500/60 py-2.5 text-sm font-semibold text-red-500 hover:bg-red-500/10 transition";
-      cancelBtn.textContent = "Cancel this booking";
+      cancelBtn.textContent = t("cancelThisBookingBtn");
 
       const confirmRow = document.createElement("div");
       confirmRow.className = "mt-4 hidden";
       const q = document.createElement("p");
       q.className = "mb-3 text-sm text-slate-700 dark:text-slate-200";
-      q.textContent = "Cancel this booking? The slot will be open for other customers.";
+      q.textContent = t("custCancelPrompt");
       const btns = document.createElement("div");
       btns.className = "flex gap-2";
       const keepBtn = document.createElement("button");
       keepBtn.type = "button";
       keepBtn.className = "flex-1 rounded-xl bg-slate-100 dark:bg-line py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200";
-      keepBtn.textContent = "Keep booking";
+      keepBtn.textContent = t("keepBookingBtn");
       const yesBtn = document.createElement("button");
       yesBtn.type = "button";
       yesBtn.className = "flex-1 rounded-xl bg-red-500 py-2.5 text-sm font-semibold text-white hover:bg-red-400 disabled:opacity-50";
-      yesBtn.textContent = "Yes, cancel";
+      yesBtn.textContent = t("yesCancelBtn");
       btns.append(keepBtn, yesBtn);
       confirmRow.append(q, btns);
 
@@ -1161,27 +1822,26 @@ const auth = getAuth(app);
       resetCustCancel();
       const ref = normalizeRef(custCancelRef.value);
       const phone = digitsOnly(custCancelPhone.value);
-      if (!ref) { custCancelMessage("Enter a valid booking number, e.g. AS-1029.", false); return; }
-      if (phone.length < 9) { custCancelMessage("Enter the phone number you used when booking.", false); return; }
+      if (!ref) { custCancelMessage(t("errInvalidBookingNum"), false); return; }
+      if (phone.length < 9) { custCancelMessage(t("errInvalidPhoneSearch"), false); return; }
 
       custCancelFindBtn.disabled = true;
       try {
         const snap = await getDocs(query(collection(db, "bookings"), where("bookingRef", "==", ref)));
-        // The booking number AND the phone number must both match (same message if either is wrong)
         const match = snap.docs.find((d) => digitsOnly(d.data().phone) === phone);
         if (!match) {
-          custCancelMessage("We couldn't find a booking with that booking number and phone number. Please check both and try again.", false);
+          custCancelMessage(t("errCustNotFound"), false);
           return;
         }
         const b = match.data();
         if (hoursUntil(b.slotTimestamp) < CANCEL_CUTOFF_HOURS) {
-          custCancelMessage(`This booking is less than ${CANCEL_CUTOFF_HOURS} hours away, so it can no longer be cancelled online. Please call or WhatsApp the workshop.`, false);
+          custCancelMessage(t("errCustTooLate", { hours: CANCEL_CUTOFF_HOURS }), false);
           return;
         }
         renderCustCancelCard(match.id, b);
       } catch (err) {
         console.error("Customer find failed:", err.code, err.message);
-        custCancelMessage("Could not search. Check your connection and try again.", false);
+        custCancelMessage(t("errSearchConn"), false);
       } finally {
         custCancelFindBtn.disabled = false;
       }
@@ -1191,13 +1851,12 @@ const auth = getAuth(app);
       yesBtn.disabled = true;
       try {
         const bookingDoc = doc(db, "bookings", docId);
-        await runTransaction(db, async (tx) => {
+        const cancelledData = await runTransaction(db, async (tx) => {
           const snap = await tx.get(bookingDoc);
           if (!snap.exists()) throw Object.assign(new Error("gone"), { code: "app/already-cancelled" });
           const b = snap.data();
           if (b.bookingRef !== ref || digitsOnly(b.phone) !== phone) throw Object.assign(new Error("mismatch"), { code: "app/mismatch" });
           if (hoursUntil(b.slotTimestamp) < CANCEL_CUTOFF_HOURS) throw Object.assign(new Error("late"), { code: "app/too-late" });
-          // Keep a record (same log the staff cancel uses), then free the slot
           tx.set(doc(db, "cancelledBookings", `${ref.replace("#", "")}_customer`), {
             ...b,
             status: "Cancelled",
@@ -1205,18 +1864,23 @@ const auth = getAuth(app);
             cancelledAt: serverTimestamp()
           });
           tx.delete(bookingDoc);
+          return b;
         });
         custCancelRef.value = "";
         custCancelPhone.value = "";
         custCancelResult.innerHTML = "";
-        custCancelMessage(`Booking ${ref} has been cancelled. The slot is open again.`, true);
+        custCancelMessage(
+          t("msgCustCancelled", { ref }) + (cancelledData.email ? " " + t("custCancelEmailNote") : ""),
+          true
+        );
+        sendNoticeEmail("cancelled", { ...cancelledData, cancelledBy: "customer" });
       } catch (err) {
         console.error("Customer cancel failed:", err.code, err.message);
         custCancelResult.innerHTML = "";
         custCancelMessage(
-          err.code === "app/already-cancelled" ? `${ref} was already cancelled.`
-          : err.code === "app/too-late" ? `This booking is less than ${CANCEL_CUTOFF_HOURS} hours away, so it can no longer be cancelled online. Please call or WhatsApp the workshop.`
-          : "Could not cancel. Check your connection and try again, or call the workshop.",
+          err.code === "app/already-cancelled" ? t("errAlreadyCancelled", { ref })
+          : err.code === "app/too-late" ? t("errCustTooLate", { hours: CANCEL_CUTOFF_HOURS })
+          : t("errCustCancelConn"),
           false
         );
       }
@@ -1254,21 +1918,21 @@ const auth = getAuth(app);
       const next = document.getElementById("pw-new").value;
       const conf = document.getElementById("pw-confirm").value;
 
-      if (next !== conf) return pwMessage("New passwords do not match.", false);
-      if (next === cur) return pwMessage("New password must be different from the current one.", false);
+      if (next !== conf) return pwMessage(t("errPwMismatch"), false);
+      if (next === cur) return pwMessage(t("errPwSame"), false);
       const problems = validatePassword(next, currentEmployee.id);
-      if (problems.length) return pwMessage("Password needs: " + problems.join(", ") + ".", false);
+      if (problems.length) return pwMessage(t("errPwNeeds", { problems: problems.join(", ") }), false);
 
       pwSave.disabled = true;
       try {
         const cred = EmailAuthProvider.credential(toStaffEmail(currentEmployee.id), cur);
         await reauthenticateWithCredential(auth.currentUser, cred);
         await updatePassword(auth.currentUser, next);
-        pwMessage("Password updated.", true);
+        pwMessage(t("msgPwUpdated"), true);
         setTimeout(() => pwModal.classList.add("hidden"), 1200);
       } catch (err) {
         const wrong = ["auth/invalid-credential", "auth/wrong-password"].includes(err.code);
-        pwMessage(wrong ? "Current password is incorrect." : "Could not update password. Try again.", false);
+        pwMessage(wrong ? t("errPwWrongCur") : t("errPwFailed"), false);
       } finally {
         pwSave.disabled = false;
       }
@@ -1276,6 +1940,7 @@ const auth = getAuth(app);
 
     // Boot Sequence
     (function boot() {
+      applyLanguage(currentLang);
       SLOT_TIMES = generateSlotTimes(workshopSettings);
       dates = buildDates();
       selectedDateIndex = firstOpenIndex();
@@ -1285,23 +1950,23 @@ const auth = getAuth(app);
       if (!dates[selectedDateIndex].closed) {
         subscribeHomeDate(dates[selectedDateIndex].key);
       }
-        // Sync settings from Firestore without blocking the screen
-        initWorkshopSettings().then(() => {
+      initWorkshopSettings().then(() => {
         dates = buildDates();
         renderDates();
         renderSlots();
       });
-
     })();
   </script>
   
   <script>
   (function () {
     var rules = {
-    name:  { ok: function (v) { return /^[A-Za-z][A-Za-z\s'.\-]*$/.test(v); },
-             msg: 'Name can only contain letters and spaces (no numbers or symbols).' },
-    phone: { ok: function (v) { return /^[0-9]{9,12}$/.test(v); },
-             msg: 'Phone number must be digits only, 9 to 12 numbers (e.g. 0123456789).' }
+      name:  { ok: function (v) { return /^[A-Za-z\u4e00-\u9fa5][A-Za-z\u4e00-\u9fa5\s'.\-]*$/.test(v); },
+               msgKey: 'valNameMsg' },
+      phone: { ok: function (v) { return /^[0-9]{9,12}$/.test(v); },
+               msgKey: 'valPhoneMsg' },
+      email: { ok: function (v) { return v.length <= 254 && /^[^@\s]+@[^@\s]+[.][^@\s]+$/.test(v); },
+               msgKey: 'valEmailMsg' }
     };
     
     function check(input) {
@@ -1310,16 +1975,17 @@ const auth = getAuth(app);
       var v = input.value.trim();
       var bad = v !== '' && !rule.ok(v);
       var err = input.closest('label').querySelector('.field-error');
-      input.setCustomValidity(bad ? rule.msg : '');
+      var translatedMsg = window.__autoslotT ? window.__autoslotT(rule.msgKey) : '';
+      input.setCustomValidity(bad ? translatedMsg : '');
       input.style.borderColor = bad ? '#ef4444' : '';
       if (err) { 
-        err.textContent = bad ? rule.msg : ''; err.classList.toggle('hidden', !bad); 
+        err.textContent = bad ? translatedMsg : ''; err.classList.toggle('hidden', !bad); 
       }
     }
     
     document.addEventListener('input', function (e) { check(e.target); });
     document.addEventListener('focusout', function (e) { check(e.target); });
-    })();
-    </script>
+  })();
+  </script>
   </body>
 </html>
