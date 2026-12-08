@@ -31,87 +31,288 @@
   <style>
     html, body { min-height: 100%; }
     .slot-scroll::-webkit-scrollbar { display: none; }
+    .slot-scroll { -ms-overflow-style: none; scrollbar-width: none; }
     .fade-in { animation: fadeIn 0.2s ease forwards; }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    .care-photo {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #f8fafc 0%, #fef3c7 100%);
+    }
+    .dark .care-photo {
+      background: linear-gradient(135deg, #121a2b 0%, #243049 100%);
+    }
+    .care-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .care-photo-fallback::after {
+      content: attr(data-icon);
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
   </style>
 </head>
-<body class="font-sans text-slate-900 dark:text-slate-100 bg-slate-100 dark:bg-[#0b1220] antialiased transition-colors duration-300">
+<body class="font-sans text-slate-900 dark:text-slate-100 bg-white dark:bg-ink antialiased transition-colors duration-300">
 
-  <div class="mx-auto min-h-screen max-w-md bg-white dark:bg-ink shadow-2xl relative transition-colors duration-300 overflow-hidden">
+  <div class="min-h-screen w-full bg-white dark:bg-ink relative transition-colors duration-300 overflow-x-hidden">
 
     <!-- Screen 1: Home -->
-    <section id="screen-home" class="flex min-h-screen flex-col px-5 pb-8 pt-8">
-      <header class="mb-6 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 text-sm font-extrabold text-white dark:text-ink shadow-sm">AS</span>
+    <section id="screen-home" class="flex min-h-screen w-full flex-col px-5 sm:px-8 lg:px-14 xl:px-20 pb-8 pt-6 md:pt-8">
+      <header class="mb-6 flex flex-wrap items-center justify-between gap-3 md:mb-7">
+        <div class="flex items-center gap-3">
+          <span class="flex h-10 w-10 md:h-11 md:w-11 items-center justify-center rounded-xl bg-amber-500 text-sm md:text-base font-extrabold text-white dark:text-ink shadow-sm">AS</span>
           <div>
-            <h1 class="text-xl font-extrabold tracking-tight">AutoSlot</h1>
-            <p class="text-xs text-slate-500 dark:text-slate-400">ISZ Auto Exhaust · Workshop bookings</p>
+            <h1 class="text-xl md:text-2xl font-extrabold tracking-tight">AutoSlot</h1>
+            <p class="text-xs md:text-sm text-slate-500 dark:text-slate-400">ISZ Auto Exhaust · Workshop bookings</p>
           </div>
         </div>
-        <button id="theme-toggle" type="button" aria-label="Toggle theme" class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-amber-500 border border-slate-200 dark:border-line dark:bg-panel transition hover:bg-slate-100 dark:hover:bg-line">
-          <span id="theme-icon-light" class="hidden text-xl">☀️</span>
-          <span id="theme-icon-dark" class="text-xl">🌙</span>
-        </button>
+        <div class="flex items-center gap-2">
+          <button id="manual-header-btn" type="button" class="hidden sm:inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-600 dark:border-line dark:bg-panel dark:text-slate-300 transition hover:border-amber-500/40 hover:text-amber-500">
+            Vehicle Care Manual
+          </button>
+          <button id="theme-toggle" type="button" aria-label="Toggle theme" class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-amber-500 border border-slate-200 dark:border-line dark:bg-panel transition hover:bg-slate-100 dark:hover:bg-line">
+            <span id="theme-icon-light" class="hidden text-xl">☀️</span>
+            <span id="theme-icon-dark" class="text-xl">🌙</span>
+          </button>
+        </div>
       </header>
 
-      <p class="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-300">Pick a date</p>
-      <div id="date-row" class="slot-scroll mb-6 flex gap-2 overflow-x-auto pb-1"></div>
+      <!-- US04 : Beginner's Vehicle Care Manual entry (SULAM) -->
+      <button id="manual-entry-btn" type="button" class="mb-6 w-full overflow-hidden rounded-2xl border border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/10 text-left shadow-sm transition hover:border-amber-500/60 hover:shadow-md">
+        <div class="flex flex-col sm:flex-row">
+          <div class="care-photo h-36 sm:h-auto sm:w-52 lg:w-64 shrink-0" data-icon="📘">
+            <img src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=900&q=80" alt="Workshop technician checking a vehicle engine" onerror="this.style.display='none'; this.parentElement.classList.add('care-photo-fallback');" />
+          </div>
+          <div class="px-4 py-4 sm:px-6 sm:py-5 flex flex-col justify-center">
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-400">Community · First-time owners</p>
+            <h2 class="mt-1 text-lg md:text-xl font-extrabold text-slate-900 dark:text-white">Beginner’s Vehicle Care Manual</h2>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Easy tips for cars and motorcycles — oil, tyres, warning lights, and what to do in an emergency.</p>
+            <span class="mt-3 inline-flex text-sm font-semibold text-amber-600 dark:text-amber-400">Open the manual →</span>
+          </div>
+        </div>
+      </button>
 
-      <div class="mb-3 flex items-end justify-between">
+      <div class="mb-3 flex items-center justify-between gap-2">
+        <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">Pick a date</p>
+        <div class="flex items-center gap-1.5">
+          <button id="date-prev-btn" type="button" aria-label="Scroll dates left" class="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-sm font-bold text-slate-600 dark:border-line dark:bg-panel dark:text-slate-300 hover:border-amber-500/50 transition">‹</button>
+          <button id="date-next-btn" type="button" aria-label="Scroll dates right" class="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-sm font-bold text-slate-600 dark:border-line dark:bg-panel dark:text-slate-300 hover:border-amber-500/50 transition">›</button>
+        </div>
+      </div>
+      <div id="date-row" class="slot-scroll scroll-smooth mb-6 flex gap-2.5 overflow-x-auto pb-1"></div>
+
+      <div class="mb-3 flex items-end justify-between gap-3">
         <div>
           <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">Available slots</p>
-          <p id="selected-date-label" class="text-xs text-slate-500 dark:text-slate-400"></p>
+          <p id="selected-date-label" class="text-xs md:text-sm text-slate-500 dark:text-slate-400"></p>
         </div>
-        <p id="hours-label" class="text-[11px] text-slate-500">10:30 AM – 6:30 PM</p>
+        <p id="hours-label" class="text-xs text-slate-500 shrink-0">10:30 AM – 6:30 PM</p>
       </div>
 
-      <div id="closed-banner" class="mb-4 hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-line dark:bg-panel px-4 py-8 text-center transition-colors duration-300">
-        <p class="text-base font-bold text-slate-800 dark:text-slate-200">Closed on Fridays</p>
+      <div id="closed-banner" class="mb-4 hidden flex-1 flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 dark:border-line dark:bg-panel px-4 py-12 text-center transition-colors duration-300">
+        <p class="text-base md:text-lg font-bold text-slate-800 dark:text-slate-200">Closed on Fridays</p>
         <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">The workshop is not taking bookings this day. Please choose another date.</p>
       </div>
 
-      <div id="slot-list" class="grid grid-cols-2 gap-2"></div>
+      <div id="slot-list" class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 flex-1 content-stretch"></div>
 
-      <div class="mt-auto pt-10">
-        <button id="cancel-entry-btn" type="button" class="mb-3 w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-line dark:bg-panel py-3 text-sm font-medium text-slate-600 dark:text-slate-400 transition hover:border-amber-500/40 hover:text-amber-500 dark:hover:text-amber-400">
+      <div class="mt-8 pt-6 border-t border-slate-100 dark:border-line/60 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button id="cancel-entry-btn" type="button" class="w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-line dark:bg-panel py-3.5 text-sm font-medium text-slate-600 dark:text-slate-400 transition hover:border-amber-500/40 hover:text-amber-500 dark:hover:text-amber-400">
           Cancel my booking
         </button>
-        <button id="staff-entry-btn" type="button" class="w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-line dark:bg-panel py-3 text-sm font-medium text-slate-600 dark:text-slate-400 transition hover:border-amber-500/40 hover:text-amber-500 dark:hover:text-amber-400">
+        <button id="staff-entry-btn" type="button" class="w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-line dark:bg-panel py-3.5 text-sm font-medium text-slate-600 dark:text-slate-400 transition hover:border-amber-500/40 hover:text-amber-500 dark:hover:text-amber-400">
           Staff Page
         </button>
       </div>
     </section>
 
-    <!-- US06 : Customer cancels own booking (booking number + phone number) -->
-    <section id="screen-cust-cancel" class="hidden min-h-screen flex-col px-5 pb-8 pt-8">
-      <button id="back-home-from-cancel" type="button" class="mb-4 self-start text-sm font-medium text-amber-500 dark:text-amber-400">← Back</button>
-      <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Cancel my booking</h2>
-      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Enter your booking number and the phone number you booked with. Bookings can be cancelled up to 2 hours before the slot.</p>
-
-      <div id="cust-cancel-msg" class="mt-4 hidden rounded-xl border px-4 py-3 text-xs font-medium"></div>
-
-      <div class="mt-6 space-y-4">
-        <label class="block">
-          <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400">Booking number</span>
-          <input id="cust-cancel-ref" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="e.g. AS-1029" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 transition-colors duration-300 uppercase placeholder:normal-case" />
-        </label>
-        <label class="block">
-          <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400">Phone number</span>
-          <input id="cust-cancel-phone" type="tel" inputmode="numeric" maxlength="12" placeholder="e.g. 0123456789" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 transition-colors duration-300" />
-        </label>
-        <button id="cust-cancel-find-btn" type="button" class="w-full rounded-xl bg-amber-500 py-3.5 text-sm font-bold text-white dark:text-ink transition hover:bg-amber-400 disabled:opacity-50 shadow-sm">Find my booking</button>
+    <!-- US04 : Beginner's Vehicle Care Manual -->
+    <section id="screen-manual" class="hidden min-h-screen w-full flex-col px-5 sm:px-8 lg:px-14 xl:px-20 pb-8 pt-6 md:pt-8">
+      <button id="back-home-from-manual" type="button" class="mb-4 self-start text-sm font-medium text-amber-500 dark:text-amber-400">← Back to Home</button>
+      <div class="overflow-hidden rounded-2xl border border-slate-200 dark:border-line mb-6">
+        <div class="care-photo h-44 md:h-60 lg:h-72" data-icon="🛠️">
+          <img src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1600&q=80" alt="Workshop technician working on a vehicle" onerror="this.style.display='none'; this.parentElement.classList.add('care-photo-fallback');" />
+        </div>
+        <div class="bg-slate-50 dark:bg-panel px-4 py-4 md:px-6 md:py-5">
+          <p class="text-[11px] font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-400">SULAM community guide</p>
+          <h2 class="mt-1 text-xl md:text-2xl font-extrabold text-slate-900 dark:text-white">Beginner’s Vehicle Care Manual</h2>
+          <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Written for first-time car and motorcycle owners. Short, practical checks you can do before a workshop visit.</p>
+        </div>
       </div>
 
-      <div id="cust-cancel-result" class="mt-5"></div>
+      <div id="manual-tabs" class="slot-scroll mb-5 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Manual categories">
+        <button type="button" data-manual-filter="all" class="manual-tab shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition border-amber-500 bg-amber-500 text-white dark:text-ink">All</button>
+        <button type="button" data-manual-filter="car" class="manual-tab shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition border-slate-200 bg-slate-50 text-slate-600 dark:border-line dark:bg-panel dark:text-slate-300">Car Care</button>
+        <button type="button" data-manual-filter="moto" class="manual-tab shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition border-slate-200 bg-slate-50 text-slate-600 dark:border-line dark:bg-panel dark:text-slate-300">Motorcycle Care</button>
+        <button type="button" data-manual-filter="warning" class="manual-tab shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition border-slate-200 bg-slate-50 text-slate-600 dark:border-line dark:bg-panel dark:text-slate-300">Warning Lights</button>
+        <button type="button" data-manual-filter="emergency" class="manual-tab shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition border-slate-200 bg-slate-50 text-slate-600 dark:border-line dark:bg-panel dark:text-slate-300">Emergency Tips</button>
+      </div>
+
+      <div id="manual-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <article data-manual-cat="car" class="manual-card overflow-hidden rounded-2xl border border-slate-200 dark:border-line bg-white dark:bg-panel shadow-sm">
+          <div class="care-photo h-40" data-icon="🛢️">
+            <img src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=800&q=80" alt="Engine bay during an oil check" onerror="this.style.display='none'; this.parentElement.classList.add('care-photo-fallback');" />
+          </div>
+          <div class="p-4">
+            <p class="text-lg">🛢️</p>
+            <h3 class="mt-1 font-bold text-slate-900 dark:text-white">Engine oil</h3>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Check the dipstick when the engine is cool. Oil should sit between MIN and MAX and look amber, not black sludge. Most cars need a change every 5,000–10,000 km.</p>
+          </div>
+        </article>
+
+        <article data-manual-cat="car moto" class="manual-card overflow-hidden rounded-2xl border border-slate-200 dark:border-line bg-white dark:bg-panel shadow-sm">
+          <div class="care-photo h-40" data-icon="🛞">
+            <img src="https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=800&q=80" alt="Close-up of a vehicle tyre and wheel" onerror="this.style.display='none'; this.parentElement.classList.add('care-photo-fallback');" />
+          </div>
+          <div class="p-4">
+            <p class="text-lg">🛞</p>
+            <h3 class="mt-1 font-bold text-slate-900 dark:text-white">Tyre pressure &amp; tread</h3>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Check pressure monthly (door sticker or owner’s manual). Tread should be above 1.6 mm for cars. Replace tyres that are cracked, bald, or unevenly worn.</p>
+          </div>
+        </article>
+
+        <article data-manual-cat="car moto" class="manual-card overflow-hidden rounded-2xl border border-slate-200 dark:border-line bg-white dark:bg-panel shadow-sm">
+          <div class="care-photo h-40" data-icon="🛑">
+            <img src="https://images.unsplash.com/photo-1486006920555-c77dcf18193c?auto=format&fit=crop&w=800&q=80" alt="Brake disc and wheel hub inspection" onerror="this.style.display='none'; this.parentElement.classList.add('care-photo-fallback');" />
+          </div>
+          <div class="p-4">
+            <p class="text-lg">🛑</p>
+            <h3 class="mt-1 font-bold text-slate-900 dark:text-white">Brakes</h3>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Squealing, a spongy pedal, or a longer stopping distance means a workshop visit. Do not wait — brakes are safety-critical for both cars and motorcycles.</p>
+          </div>
+        </article>
+
+        <article data-manual-cat="car" class="manual-card overflow-hidden rounded-2xl border border-slate-200 dark:border-line bg-white dark:bg-panel shadow-sm">
+          <div class="care-photo h-40" data-icon="💧">
+            <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=800&q=80" alt="Car front hood and cooling system" onerror="this.style.display='none'; this.parentElement.classList.add('care-photo-fallback');" />
+          </div>
+          <div class="p-4">
+            <p class="text-lg">💧</p>
+            <h3 class="mt-1 font-bold text-slate-900 dark:text-white">Coolant</h3>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Look at the translucent reservoir when the engine is cold. Keep it between the marks. Never open a hot radiator cap — steam can cause burns.</p>
+          </div>
+        </article>
+
+        <article data-manual-cat="car moto" class="manual-card overflow-hidden rounded-2xl border border-slate-200 dark:border-line bg-white dark:bg-panel shadow-sm">
+          <div class="care-photo h-40" data-icon="🔋">
+            <img src="https://images.unsplash.com/photo-1593941707882-a5bba14938c7?auto=format&fit=crop&w=800&q=80" alt="Vehicle battery terminals and cables" onerror="this.style.display='none'; this.parentElement.classList.add('care-photo-fallback');" />
+          </div>
+          <div class="p-4">
+            <p class="text-lg">🔋</p>
+            <h3 class="mt-1 font-bold text-slate-900 dark:text-white">Battery</h3>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Slow cranking or dim lights often mean a weak battery. Keep terminals clean and tight. Most batteries last 2–4 years in hot weather.</p>
+          </div>
+        </article>
+
+        <article data-manual-cat="moto" class="manual-card overflow-hidden rounded-2xl border border-slate-200 dark:border-line bg-white dark:bg-panel shadow-sm">
+          <div class="care-photo h-40" data-icon="🏍️">
+            <img src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=800&q=80" alt="Motorcycle on the road showing chain and rear wheel" onerror="this.style.display='none'; this.parentElement.classList.add('care-photo-fallback');" />
+          </div>
+          <div class="p-4">
+            <p class="text-lg">⛓️</p>
+            <h3 class="mt-1 font-bold text-slate-900 dark:text-white">Motorcycle chain care</h3>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Clean and lube the chain every 500–800 km, or after rain. Check slack against the owner’s manual. A dry, rusty, or overly tight chain can snap or wear the sprocket.</p>
+          </div>
+        </article>
+
+        <article data-manual-cat="warning" class="manual-card overflow-hidden rounded-2xl border border-slate-200 dark:border-line bg-white dark:bg-panel shadow-sm">
+          <div class="care-photo h-40" data-icon="⚠️">
+            <img src="https://images.unsplash.com/photo-1542362567-b07e54358753?auto=format&fit=crop&w=800&q=80" alt="Car dashboard with instrument cluster" onerror="this.style.display='none'; this.parentElement.classList.add('care-photo-fallback');" />
+          </div>
+          <div class="p-4">
+            <p class="text-lg">⚠️</p>
+            <h3 class="mt-1 font-bold text-slate-900 dark:text-white">Common warning lights</h3>
+            <ul class="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+              <li><span class="font-semibold text-slate-800 dark:text-slate-200">Check engine</span> — book a scan; it can be a sensor or a real fault.</li>
+              <li><span class="font-semibold text-red-500">Oil can</span> — stop safely; running with low oil can destroy the engine.</li>
+              <li><span class="font-semibold text-red-500">Battery</span> — charging problem; you may stall soon.</li>
+              <li><span class="font-semibold text-red-500">Temperature</span> — overheating; pull over and let it cool.</li>
+              <li><span class="font-semibold text-amber-600 dark:text-amber-400">ABS / brake</span> — reduced braking safety; get it checked.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article data-manual-cat="emergency" class="manual-card overflow-hidden rounded-2xl border border-slate-200 dark:border-line bg-white dark:bg-panel shadow-sm">
+          <div class="care-photo h-40" data-icon="🛞">
+            <img src="https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=800&q=80" alt="Car parked safely on the roadside" onerror="this.style.display='none'; this.parentElement.classList.add('care-photo-fallback');" />
+          </div>
+          <div class="p-4">
+            <p class="text-lg">🛞</p>
+            <h3 class="mt-1 font-bold text-slate-900 dark:text-white">Flat tyre</h3>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Hazard lights on, pull well off the road, and use a spare or call assistance. Do not drive far on a flat — it can wreck the rim. Motorcycles: walk the bike to a safe spot.</p>
+          </div>
+        </article>
+
+        <article data-manual-cat="emergency" class="manual-card overflow-hidden rounded-2xl border border-slate-200 dark:border-line bg-white dark:bg-panel shadow-sm">
+          <div class="care-photo h-40" data-icon="🌡️">
+            <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80" alt="Vehicle exterior after a long drive in heat" onerror="this.style.display='none'; this.parentElement.classList.add('care-photo-fallback');" />
+          </div>
+          <div class="p-4">
+            <p class="text-lg">🌡️</p>
+            <h3 class="mt-1 font-bold text-slate-900 dark:text-white">Overheating</h3>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Turn off the AC, turn on the heater to pull heat from the engine, and stop as soon as it is safe. Wait until cold before checking coolant. If you see steam, stay back.</p>
+          </div>
+        </article>
+
+        <article data-manual-cat="emergency" class="manual-card overflow-hidden rounded-2xl border border-slate-200 dark:border-line bg-white dark:bg-panel shadow-sm">
+          <div class="care-photo h-40" data-icon="🔋">
+            <img src="https://images.unsplash.com/photo-1517524008697-84bbe3c3fd98?auto=format&fit=crop&w=800&q=80" alt="Jump-starting a vehicle battery in an open bonnet" onerror="this.style.display='none'; this.parentElement.classList.add('care-photo-fallback');" />
+          </div>
+          <div class="p-4">
+            <p class="text-lg">🔌</p>
+            <h3 class="mt-1 font-bold text-slate-900 dark:text-white">Dead battery</h3>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Try jump-start cables (red to positive, black to a metal ground) or a portable pack. If it dies again the same day, the battery or alternator needs a workshop check.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="mt-8 rounded-2xl border border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/10 p-6 text-center">
+        <p class="text-sm md:text-base font-semibold text-slate-800 dark:text-slate-200">Unsure about a noise, leak, or warning light?</p>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">ISZ Auto Exhaust can inspect it for you.</p>
+        <button id="manual-book-cta" type="button" class="mt-4 w-full sm:w-auto rounded-xl bg-amber-500 px-8 py-3.5 text-sm font-bold text-white dark:text-ink shadow-sm transition hover:bg-amber-400">
+          Need a check-up? Book a Workshop Slot
+        </button>
+      </div>
+    </section>
+
+    <!-- US06 : Customer cancels own booking (booking number + phone number) -->
+    <section id="screen-cust-cancel" class="hidden min-h-screen w-full flex-col px-5 sm:px-8 lg:px-14 xl:px-20 pb-8 pt-6 md:pt-8">
+      <div class="w-full max-w-xl mx-auto">
+        <button id="back-home-from-cancel" type="button" class="mb-4 self-start text-sm font-medium text-amber-500 dark:text-amber-400">← Back</button>
+        <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Cancel my booking</h2>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Enter your booking number and the phone number you booked with. Bookings can be cancelled up to 2 hours before the slot.</p>
+
+        <div id="cust-cancel-msg" class="mt-4 hidden rounded-xl border px-4 py-3 text-xs font-medium"></div>
+
+        <div class="mt-6 space-y-4">
+          <label class="block">
+            <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400">Booking number</span>
+            <input id="cust-cancel-ref" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="e.g. AS-1029" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 transition-colors duration-300 uppercase placeholder:normal-case" />
+          </label>
+          <label class="block">
+            <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400">Phone number</span>
+            <input id="cust-cancel-phone" type="tel" inputmode="numeric" maxlength="12" placeholder="e.g. 0123456789" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 transition-colors duration-300" />
+          </label>
+          <button id="cust-cancel-find-btn" type="button" class="w-full rounded-xl bg-amber-500 py-3.5 text-sm font-bold text-white dark:text-ink transition hover:bg-amber-400 disabled:opacity-50 shadow-sm">Find my booking</button>
+        </div>
+
+        <div id="cust-cancel-result" class="mt-5"></div>
+      </div>
     </section>
 
     <!-- Screen 2: Booking Form + Success -->
-    <section id="screen-booking" class="hidden min-h-screen flex-col px-5 pb-8 pt-8">
-      <div id="booking-form-wrap">
+    <section id="screen-booking" class="hidden min-h-screen w-full flex-col px-5 sm:px-8 lg:px-14 xl:px-20 pb-8 pt-6 md:pt-8">
+      <div id="booking-form-wrap" class="w-full max-w-xl mx-auto">
         <button id="back-home-from-form" type="button" class="mb-4 text-sm font-medium text-amber-500 dark:text-amber-400">← Back</button>
         <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Confirm booking</h2>
         <div class="mt-3 rounded-2xl border border-amber-500/30 bg-amber-50/50 dark:bg-amber-500/10 px-4 py-3">
@@ -123,15 +324,14 @@
 
         <form id="booking-form" class="mt-6 space-y-4">
           <label class="block">
-          <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400">Name</span>
-          <input name="name" type="text" required autocomplete="name" placeholder="Full name" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 transition-colors duration-300" />
-          <p class="field-error mt-1 hidden text-xs" style="color:#ef4444"></p>
+            <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400">Name</span>
+            <input name="name" type="text" required autocomplete="name" placeholder="Full name" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 transition-colors duration-300" />
+            <p class="field-error mt-1 hidden text-xs" style="color:#ef4444"></p>
           </label>
-           <label class="block">
-          <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400">Phone Number</span>
-          <input name="phone" type="tel" inputmode="numeric" maxlength="12" required placeholder="e.g. 0123456789" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 transition-colors duration-300" />
-          <p class="field-error mt-1 hidden text-xs" style="color:#ef4444"></p>
-        </label>
+          <label class="block">
+            <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400">Phone Number</span>
+            <input name="phone" type="tel" inputmode="numeric" maxlength="12" required placeholder="e.g. 0123456789" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 transition-colors duration-300" />
+            <p class="field-error mt-1 hidden text-xs" style="color:#ef4444"></p>
           </label>
           <label class="block">
             <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400">Plate Number</span>
@@ -164,7 +364,7 @@
         </form>
       </div>
 
-      <div id="success-wrap" class="hidden min-h-[70vh] flex-col items-center justify-center text-center">
+      <div id="success-wrap" class="hidden min-h-[70vh] flex-col items-center justify-center text-center w-full max-w-md mx-auto">
         <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500 text-3xl font-bold text-white dark:text-ink shadow-sm">✓</div>
         <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Booking confirmed</h2>
         <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Your booking reference is</p>
@@ -175,11 +375,11 @@
     </section>
 
     <!-- Screen 3: Staff Calendar -->
-    <section id="screen-staff" class="hidden min-h-screen flex-col px-5 pb-8 pt-8 relative">
-      <div class="mb-6 flex items-start justify-between mt-4">
+    <section id="screen-staff" class="hidden min-h-screen w-full flex-col px-5 sm:px-8 lg:px-14 xl:px-20 pb-8 pt-6 md:pt-8 relative">
+      <div class="mb-6 flex items-start justify-between mt-2">
         <div>
           <p class="text-xs font-semibold uppercase tracking-wide text-amber-500 dark:text-amber-400">Staff Live View</p>
-          <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Calendar</h2>
+          <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 dark:text-white">Calendar</h2>
         </div>
         <div class="flex gap-2">
           <button id="change-pw-btn" type="button" class="rounded-xl border border-slate-200 dark:border-line px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-panel transition">Password</button>
@@ -188,24 +388,31 @@
       </div>
 
       <!-- US05 : Cancel booking by reference number -->
-      <div class="mb-5 rounded-2xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel p-3">
+      <div class="mb-5 rounded-2xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel p-4">
         <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Cancel a booking</p>
         <div class="mt-2 flex gap-2">
           <input id="cancel-ref-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="Reference e.g. AS-1029" class="min-w-0 flex-1 rounded-xl border border-slate-200 dark:border-line bg-white dark:bg-ink px-3 py-2.5 text-sm uppercase outline-none focus:border-amber-500 placeholder:normal-case placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-colors" />
-          <button id="cancel-find-btn" type="button" class="rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-400 disabled:opacity-50 transition">Find</button>
+          <button id="cancel-find-btn" type="button" class="rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-amber-400 disabled:opacity-50 transition">Find</button>
         </div>
         <p id="cancel-msg" class="hidden mt-2 text-xs font-semibold"></p>
         <div id="cancel-results" class="mt-2 space-y-2"></div>
       </div>
 
-      <div id="staff-date-row" class="slot-scroll mb-4 flex gap-2 overflow-x-auto pb-1"></div>
+      <div class="mb-2 flex items-center justify-between">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Select Date</p>
+        <div class="flex items-center gap-1.5">
+          <button id="staff-date-prev" type="button" aria-label="Scroll dates left" class="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-sm font-bold text-slate-600 dark:border-line dark:bg-panel dark:text-slate-300 hover:border-amber-500/50 transition">‹</button>
+          <button id="staff-date-next" type="button" aria-label="Scroll dates right" class="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-sm font-bold text-slate-600 dark:border-line dark:bg-panel dark:text-slate-300 hover:border-amber-500/50 transition">›</button>
+        </div>
+      </div>
+      <div id="staff-date-row" class="slot-scroll scroll-smooth mb-4 flex gap-2.5 overflow-x-auto pb-1"></div>
       <p id="staff-selected-date-label" class="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-300"></p>
-      <div id="staff-bookings" class="space-y-3 pb-10"></div>
+      <div id="staff-bookings" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 pb-10"></div>
     </section>
 
     <!-- US05 : Staff Login Modal (employee ID + password) -->
-    <div id="passcode-modal" class="hidden absolute inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/60 dark:bg-black/60 px-4 backdrop-blur-sm">
-      <div class="w-full max-w-[300px] rounded-2xl bg-white dark:bg-panel p-5 shadow-2xl fade-in border border-slate-200 dark:border-line">
+    <div id="passcode-modal" class="hidden fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/60 dark:bg-black/60 px-4 backdrop-blur-sm">
+      <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-panel p-5 md:p-6 shadow-2xl fade-in border border-slate-200 dark:border-line">
         <h3 class="mb-1 text-lg font-bold text-slate-900 dark:text-white">Staff Login</h3>
         <p class="mb-4 text-xs text-slate-500 dark:text-slate-400">Sign in with your employee ID and password.</p>
         <label class="block mb-3">
@@ -236,8 +443,8 @@
     </div>
 
     <!-- US05 : Cancel Booking Confirmation Modal -->
-    <div id="cancel-confirm-modal" class="hidden absolute inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/60 dark:bg-black/60 px-4 backdrop-blur-sm">
-      <div class="w-full max-w-[320px] rounded-2xl bg-white dark:bg-panel p-5 shadow-2xl fade-in border border-slate-200 dark:border-line">
+    <div id="cancel-confirm-modal" class="hidden fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/60 dark:bg-black/60 px-4 backdrop-blur-sm">
+      <div class="w-full max-w-md rounded-2xl bg-white dark:bg-panel p-5 md:p-6 shadow-2xl fade-in border border-slate-200 dark:border-line">
         <h3 class="mb-2 text-lg font-bold text-slate-900 dark:text-white">Cancel this booking?</h3>
         <p id="cancel-confirm-text" class="mb-4 text-sm text-slate-600 dark:text-slate-300"></p>
         <div class="flex gap-2">
@@ -248,8 +455,8 @@
     </div>
 
     <!-- US05 : Change Password Modal -->
-    <div id="pw-modal" class="hidden absolute inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/60 dark:bg-black/60 px-4 backdrop-blur-sm">
-      <div class="w-full max-w-[320px] rounded-2xl bg-white dark:bg-panel p-5 shadow-2xl fade-in border border-slate-200 dark:border-line">
+    <div id="pw-modal" class="hidden fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/60 dark:bg-black/60 px-4 backdrop-blur-sm">
+      <div class="w-full max-w-md rounded-2xl bg-white dark:bg-panel p-5 md:p-6 shadow-2xl fade-in border border-slate-200 dark:border-line">
         <h3 class="mb-1 text-lg font-bold text-slate-900 dark:text-white">Change password</h3>
         <p class="mb-4 text-xs text-slate-500 dark:text-slate-400">At least 12 characters with upper &amp; lower case, a number and a symbol.</p>
         
@@ -286,8 +493,8 @@
     </div>
 
     <!-- Staff Booking Details Modal -->
-    <div id="staff-modal" class="hidden absolute inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/60 dark:bg-black/60 px-4 backdrop-blur-sm">
-      <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-panel p-5 shadow-2xl fade-in border border-slate-200 dark:border-line">
+    <div id="staff-modal" class="hidden fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/60 dark:bg-black/60 px-4 backdrop-blur-sm">
+      <div class="w-full max-w-md rounded-2xl bg-white dark:bg-panel p-5 md:p-6 shadow-2xl fade-in border border-slate-200 dark:border-line">
         <div class="mb-4 flex items-center justify-between">
           <div>
             <h3 class="text-lg font-bold text-slate-900 dark:text-white">Booking Details</h3>
@@ -355,12 +562,6 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
-// Delete: const analytics = getAnalytics(app);
-
-//if (location.hostname === "localhost" || location.hostname === "127.0.0.1") {
-//  connectFirestoreEmulator(db, "127.0.0.1", 8080);
-//  connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
-//}
 
     // Register PWA Service Worker
     if ("serviceWorker" in navigator) {
@@ -396,7 +597,7 @@ const auth = getAuth(app);
         const h24 = String(Math.floor(t / 60)).padStart(2, "0");
         const m = String(t % 60).padStart(2, "0");
         slots.push({
-          id24: `${h24}-${m}`,          // Used for deterministic Firestore Doc ID (e.g., "10-30")
+          id24: `${h24}-${m}`,
           hour24: Math.floor(t / 60),
           minute24: t % 60,
           time: format12Hour(t),
@@ -417,7 +618,6 @@ const auth = getAuth(app);
           workshopSettings = { ...DEFAULT_SETTINGS, ...snap.data() };
           SLOT_TIMES = generateSlotTimes(workshopSettings);
         } else {
-          // Seed initial placeholder settings document in Firestore so it's visible in Console
           await setDoc(settingsRef, DEFAULT_SETTINGS);
         }
       } catch (err) {
@@ -441,13 +641,21 @@ const auth = getAuth(app);
       home: document.getElementById("screen-home"),
       booking: document.getElementById("screen-booking"),
       staff: document.getElementById("screen-staff"),
-      custCancel: document.getElementById("screen-cust-cancel")
+      custCancel: document.getElementById("screen-cust-cancel"),
+      manual: document.getElementById("screen-manual")
     };
 
     const dateRow = document.getElementById("date-row");
     const slotList = document.getElementById("slot-list");
     const closedBanner = document.getElementById("closed-banner");
     const selectedDateLabel = document.getElementById("selected-date-label");
+
+    document.getElementById("date-prev-btn").addEventListener("click", () => {
+      dateRow.scrollBy({ left: -320, behavior: "smooth" });
+    });
+    document.getElementById("date-next-btn").addEventListener("click", () => {
+      dateRow.scrollBy({ left: 320, behavior: "smooth" });
+    });
 
     const bookingFormWrap = document.getElementById("booking-form-wrap");
     const successWrap = document.getElementById("success-wrap");
@@ -461,6 +669,13 @@ const auth = getAuth(app);
     const staffBookingsEl = document.getElementById("staff-bookings");
     const staffSelectedDateLabel = document.getElementById("staff-selected-date-label");
     const staffModal = document.getElementById("staff-modal");
+
+    document.getElementById("staff-date-prev").addEventListener("click", () => {
+      staffDateRow.scrollBy({ left: -320, behavior: "smooth" });
+    });
+    document.getElementById("staff-date-next").addEventListener("click", () => {
+      staffDateRow.scrollBy({ left: 320, behavior: "smooth" });
+    });
 
     const passcodeModal = document.getElementById("passcode-modal");
     const passcodeInput = document.getElementById("passcode-input");
@@ -479,7 +694,7 @@ const auth = getAuth(app);
     let unsubHome = null;
     let unsubStaff = null;
 
-    // Retry idempotency state (prevents duplicate writes if user retries after network blip)
+    // Retry idempotency state
     let activeAttemptKey = null;
     let cachedSuccessRef = null;
 
@@ -487,7 +702,7 @@ const auth = getAuth(app);
       const list = [];
       const now = new Date();
       now.setHours(0, 0, 0, 0);
-      for (let i = 0; i < 8; i += 1) {
+      for (let i = 0; i < 30; i += 1) {
         const d = new Date(now);
         d.setDate(now.getDate() + i);
         const yyyy = d.getFullYear();
@@ -563,7 +778,7 @@ const auth = getAuth(app);
         const isSelected = index === selectedDateIndex;
 
         btn.className = [
-          "min-w-[4.5rem] shrink-0 rounded-2xl border px-3 py-3 text-center transition",
+          "min-w-[4.75rem] md:min-w-[5.75rem] shrink-0 rounded-2xl border px-3 py-3 md:py-3.5 text-center transition",
           item.closed
             ? isSelected
               ? "cursor-not-allowed border-slate-300 bg-slate-200 text-slate-500 dark:border-slate-500 dark:bg-zinc-900 dark:text-slate-400 ring-2 ring-slate-400 dark:ring-slate-500"
@@ -574,9 +789,9 @@ const auth = getAuth(app);
         ].join(" ");
 
         btn.innerHTML = `
-          <div class="text-[10px] font-semibold uppercase">${weekdayShort(item.date)}</div>
-          <div class="text-lg font-extrabold leading-tight">${item.date.getDate()}</div>
-          <div class="text-[10px] ${item.closed ? "font-semibold" : ""}">${item.closed ? "Closed" : item.date.toLocaleDateString("en-GB", { month: "short" })}</div>
+          <div class="text-[10px] md:text-[11px] font-semibold uppercase">${weekdayShort(item.date)}</div>
+          <div class="text-lg md:text-xl font-extrabold leading-tight my-0.5">${item.date.getDate()}</div>
+          <div class="text-[10px] md:text-[11px] ${item.closed ? "font-semibold" : ""}">${item.closed ? "Closed" : item.date.toLocaleDateString("en-GB", { month: "short" })}</div>
         `;
 
         btn.addEventListener("click", () => {
@@ -597,11 +812,13 @@ const auth = getAuth(app);
 
       if (item.closed) {
         closedBanner.classList.remove("hidden");
+        closedBanner.classList.add("flex");
         slotList.classList.add("hidden");
         return;
       }
 
       closedBanner.classList.add("hidden");
+      closedBanner.classList.remove("flex");
       slotList.classList.remove("hidden");
 
       const now = new Date();
@@ -618,17 +835,26 @@ const auth = getAuth(app);
         btn.disabled = isDisabled;
 
         btn.className = [
-          "rounded-2xl border px-3 py-3 text-left transition",
+          "min-h-[5.5rem] md:min-h-[8.5rem] lg:min-h-[9.5rem] flex flex-col justify-between rounded-2xl border p-4 md:p-5 text-left transition",
           isDisabled
             ? "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 dark:border-line dark:bg-zinc-900/80 dark:text-slate-500"
-            : "border-emerald-200 bg-emerald-50 hover:border-emerald-300 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:hover:border-emerald-400 shadow-sm"
+            : "border-emerald-200 bg-emerald-50 hover:border-emerald-400 hover:shadow-md dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:hover:border-emerald-400 shadow-sm"
         ].join(" ");
 
         const statusLabel = isTaken ? "Taken" : isPast ? "Passed" : "Available";
 
         btn.innerHTML = `
-          <div class="text-sm font-bold ${isDisabled ? "" : "text-slate-900 dark:text-white"}">${slot.time}</div>
-          <div class="mt-1 text-[11px] font-medium ${isDisabled ? "text-slate-400 dark:text-slate-500" : "text-emerald-600 dark:text-emerald-400"}">${statusLabel}</div>
+          <div>
+            <div class="text-base md:text-xl font-extrabold ${isDisabled ? "" : "text-slate-900 dark:text-white"}">${slot.time}</div>
+            <div class="mt-0.5 text-[11px] md:text-xs ${isDisabled ? "text-slate-400 dark:text-slate-500" : "text-slate-500 dark:text-slate-400"}">${slot.time} – ${slot.end}</div>
+          </div>
+          <div class="mt-3 flex items-center justify-between">
+            <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${isDisabled ? "bg-slate-200/70 text-slate-400 dark:bg-zinc-800 dark:text-slate-500" : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"}">
+              <span class="h-1.5 w-1.5 rounded-full ${isDisabled ? "bg-slate-400" : "bg-emerald-500"}"></span>
+              ${statusLabel}
+            </span>
+            ${isDisabled ? "" : '<span class="hidden md:inline text-xs font-semibold text-emerald-600 dark:text-emerald-400">Select →</span>'}
+          </div>
         `;
 
         if (!isDisabled) {
@@ -657,7 +883,6 @@ const auth = getAuth(app);
 
       bookingErrorBanner.classList.add("hidden");
 
-      // Prevent duplicate submissions if user clicks retry after an already-succeeded request
       if (cachedSuccessRef) {
         bookingNumberEl.textContent = cachedSuccessRef;
         bookingFormWrap.classList.add("hidden");
@@ -687,11 +912,9 @@ const auth = getAuth(app);
 
           if (existingSnap.exists()) {
             const existingData = existingSnap.data();
-            // Same submission retried after transient network interruption -> return existing reference idempotently
             if (existingData.idempotencyKey === activeAttemptKey) {
               return existingData.bookingRef;
             }
-            // Another user already booked this slot (simultaneous race or out-of-date page)
             throw new Error("SLOT_TAKEN");
           }
 
@@ -744,16 +967,16 @@ const auth = getAuth(app);
         const isSelected = index === staffSelectedDateIndex;
 
         btn.className = [
-          "min-w-[4.5rem] shrink-0 rounded-2xl border px-3 py-3 text-center transition",
+          "min-w-[4.75rem] md:min-w-[5.75rem] shrink-0 rounded-2xl border px-3 py-3 text-center transition",
           isSelected
             ? "border-amber-500 bg-amber-500 text-white dark:text-ink shadow-sm"
             : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-line dark:bg-panel dark:text-slate-200 dark:hover:bg-line"
         ].join(" ");
 
         btn.innerHTML = `
-          <div class="text-[10px] font-semibold uppercase">${weekdayShort(item.date)}</div>
-          <div class="text-lg font-extrabold leading-tight">${item.date.getDate()}</div>
-          <div class="text-[10px]">${item.date.toLocaleDateString("en-GB", { month: "short" })}</div>
+          <div class="text-[10px] md:text-[11px] font-semibold uppercase">${weekdayShort(item.date)}</div>
+          <div class="text-lg md:text-xl font-extrabold leading-tight my-0.5">${item.date.getDate()}</div>
+          <div class="text-[10px] md:text-[11px]">${item.date.toLocaleDateString("en-GB", { month: "short" })}</div>
         `;
 
         btn.addEventListener("click", () => {
@@ -772,7 +995,7 @@ const auth = getAuth(app);
       staffSelectedDateLabel.textContent = longDate(selectedStaffDate.date);
 
       if (selectedStaffDate.closed || liveStaffBookings.length === 0) {
-        staffBookingsEl.innerHTML = `<p class="text-sm text-slate-500 dark:text-slate-400 mt-4 text-center">No bookings on this date.</p>`;
+        staffBookingsEl.innerHTML = `<p class="text-sm text-slate-500 dark:text-slate-400 mt-4 text-center md:col-span-2 lg:col-span-3 xl:col-span-4">No bookings on this date.</p>`;
         return;
       }
 
@@ -826,7 +1049,7 @@ const auth = getAuth(app);
 
     passcodeCancel.addEventListener("click", () => passcodeModal.classList.add("hidden"));
 
-    // Show/hide password toggle for all password fields
+    // Show/hide password toggle
     document.querySelectorAll("[data-toggle-pw]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const input = document.getElementById(btn.dataset.togglePw);
@@ -839,18 +1062,8 @@ const auth = getAuth(app);
       });
     });
 
-    function resetPasswordVisibility() {
-      document.querySelectorAll("[data-toggle-pw]").forEach((btn) => {
-        const input = document.getElementById(btn.dataset.togglePw);
-        if (input) input.type = "password";
-        btn.setAttribute("aria-label", "Show password");
-        btn.querySelector(".eye-open").classList.remove("hidden");
-        btn.querySelector(".eye-closed").classList.add("hidden");
-      });
-    }
-
-    // ---------- US05 : STAFF AUTH (employee ID + password, verified against /employees) ----------
-    const STAFF_EMAIL_DOMAIN = "staff.autoslot.app"; // Auth stores the employee ID as <id>@this-domain
+    // ---------- US05 : STAFF AUTH ----------
+    const STAFF_EMAIL_DOMAIN = "staff.autoslot.app";
     const EMP_ID_RE = /^[a-z0-9-]{3,20}$/;
     const MAX_ATTEMPTS = 5;
     const LOCKOUT_MS = 30000;
@@ -870,7 +1083,6 @@ const auth = getAuth(app);
       passcodeError.classList.remove("hidden");
     }
 
-    // Password policy: 12+ chars, upper, lower, digit, symbol, must not contain the employee ID
     function validatePassword(pw, empId) {
       const problems = [];
       if (pw.length < 12) problems.push("at least 12 characters");
@@ -897,11 +1109,9 @@ const auth = getAuth(app);
 
       passcodeSubmit.disabled = true;
       try {
-        // Session-only login so a shared phone doesn't stay signed in
         await setPersistence(auth, browserSessionPersistence);
         await signInWithEmailAndPassword(auth, toStaffEmail(empId), pw);
 
-        // Safety check: the ID must exist in /employees and be active
         const empSnap = await getDoc(doc(db, "employees", empId));
         if (!empSnap.exists()) {
           await signOut(auth);
@@ -932,7 +1142,7 @@ const auth = getAuth(app);
             failedAttempts = 0;
             showLoginError("Too many attempts. Please wait 30 seconds.");
           } else {
-            showLoginError("Invalid employee ID or password."); // same message for every failure
+            showLoginError("Invalid employee ID or password.");
           }
         }
       } finally {
@@ -956,7 +1166,7 @@ const auth = getAuth(app);
       showScreen("home");
     });
 
-    // US05 : CANCEL BOOKING (staff, by reference number) ----------
+    // US05 : CANCEL BOOKING (staff, by reference number)
     const cancelRefInput = document.getElementById("cancel-ref-input");
     const cancelFindBtn = document.getElementById("cancel-find-btn");
     const cancelMsg = document.getElementById("cancel-msg");
@@ -965,7 +1175,7 @@ const auth = getAuth(app);
     const cancelConfirmText = document.getElementById("cancel-confirm-text");
     const cancelYesBtn = document.getElementById("cancel-confirm-yes");
     const cancelNoBtn = document.getElementById("cancel-confirm-no");
-    let pendingCancel = null; // { docId, ref }
+    let pendingCancel = null;
 
     function escapeHtml(v) {
       return String(v ?? "").replace(/[&<>"']/g, (c) => (
@@ -973,7 +1183,6 @@ const auth = getAuth(app);
       ));
     }
 
-    // Accepts "AS-1029", "#as-1029", "AS1029" -> "#AS-1029"
     function normalizeRef(input) {
       const m = input.toUpperCase().replace(/\s/g, "").match(/^#?AS-?(\d{4})$/);
       return m ? `#AS-${m[1]}` : null;
@@ -1037,7 +1246,6 @@ const auth = getAuth(app);
           cancelMessage(`No active booking found for ${ref}.`, false);
           return;
         }
-        // References are random, so two bookings could share one: list each so staff pick the right one
         snap.docs.sort((a, b) => a.id.localeCompare(b.id)).forEach(renderCancelResult);
       } catch (err) {
         console.error("Find booking failed:", err.code, err.message);
@@ -1056,7 +1264,6 @@ const auth = getAuth(app);
         await runTransaction(db, async (tx) => {
           const snap = await tx.get(bookingDoc);
           if (!snap.exists()) throw Object.assign(new Error("gone"), { code: "app/already-cancelled" });
-          // Keep a record of who cancelled what, then free the slot
           tx.set(doc(db, "cancelledBookings", `${docId}_${Date.now()}`), {
             ...snap.data(),
             status: "Cancelled",
@@ -1090,8 +1297,8 @@ const auth = getAuth(app);
     cancelYesBtn.addEventListener("click", cancelBooking);
     cancelNoBtn.addEventListener("click", () => { cancelModal.classList.add("hidden"); pendingCancel = null; });
 
-    // US06 : CUSTOMER CANCEL (booking number + phone number) ----------
-    const CANCEL_CUTOFF_HOURS = 2; // agreed in team chat; confirm final value with the owner
+    // US06 : CUSTOMER CANCEL (booking number + phone number)
+    const CANCEL_CUTOFF_HOURS = 2;
     const custCancelRef = document.getElementById("cust-cancel-ref");
     const custCancelPhone = document.getElementById("cust-cancel-phone");
     const custCancelFindBtn = document.getElementById("cust-cancel-find-btn");
@@ -1167,7 +1374,6 @@ const auth = getAuth(app);
       custCancelFindBtn.disabled = true;
       try {
         const snap = await getDocs(query(collection(db, "bookings"), where("bookingRef", "==", ref)));
-        // The booking number AND the phone number must both match (same message if either is wrong)
         const match = snap.docs.find((d) => digitsOnly(d.data().phone) === phone);
         if (!match) {
           custCancelMessage("We couldn't find a booking with that booking number and phone number. Please check both and try again.", false);
@@ -1197,7 +1403,6 @@ const auth = getAuth(app);
           const b = snap.data();
           if (b.bookingRef !== ref || digitsOnly(b.phone) !== phone) throw Object.assign(new Error("mismatch"), { code: "app/mismatch" });
           if (hoursUntil(b.slotTimestamp) < CANCEL_CUTOFF_HOURS) throw Object.assign(new Error("late"), { code: "app/too-late" });
-          // Keep a record (same log the staff cancel uses), then free the slot
           tx.set(doc(db, "cancelledBookings", `${ref.replace("#", "")}_customer`), {
             ...b,
             status: "Cancelled",
@@ -1229,12 +1434,43 @@ const auth = getAuth(app);
       showScreen("custCancel");
     });
     document.getElementById("back-home-from-cancel").addEventListener("click", () => showScreen("home"));
+
+    function openManual() {
+      showScreen("manual");
+    }
+    document.getElementById("manual-entry-btn").addEventListener("click", openManual);
+    document.getElementById("manual-header-btn").addEventListener("click", openManual);
+    document.getElementById("back-home-from-manual").addEventListener("click", () => showScreen("home"));
+    document.getElementById("manual-book-cta").addEventListener("click", () => {
+      showScreen("home");
+      requestAnimationFrame(() => {
+        const slots = document.getElementById("slot-list");
+        if (slots) slots.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    const manualTabActive = "manual-tab shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition border-amber-500 bg-amber-500 text-white dark:text-ink";
+    const manualTabIdle = "manual-tab shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition border-slate-200 bg-slate-50 text-slate-600 dark:border-line dark:bg-panel dark:text-slate-300";
+    document.querySelectorAll("[data-manual-filter]").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const filter = tab.dataset.manualFilter;
+        document.querySelectorAll("[data-manual-filter]").forEach((t) => {
+          t.className = t === tab ? manualTabActive : manualTabIdle;
+        });
+        document.querySelectorAll(".manual-card").forEach((card) => {
+          const cats = (card.dataset.manualCat || "").split(/\s+/);
+          const show = filter === "all" || cats.includes(filter);
+          card.classList.toggle("hidden", !show);
+        });
+      });
+    });
+
     custCancelFindBtn.addEventListener("click", findCustomerBooking);
     [custCancelRef, custCancelPhone].forEach((el) =>
       el.addEventListener("keypress", (e) => { if (e.key === "Enter") { e.preventDefault(); findCustomerBooking(); } })
     );
 
-    // US05 : Change password 
+    // US05 : Change password
     function pwMessage(text, ok) {
       pwMsg.textContent = text;
       pwMsg.style.color = ok ? "#10b981" : "#ef4444";
@@ -1285,23 +1521,21 @@ const auth = getAuth(app);
       if (!dates[selectedDateIndex].closed) {
         subscribeHomeDate(dates[selectedDateIndex].key);
       }
-        // Sync settings from Firestore without blocking the screen
-        initWorkshopSettings().then(() => {
+      initWorkshopSettings().then(() => {
         dates = buildDates();
         renderDates();
         renderSlots();
       });
-
     })();
   </script>
   
   <script>
   (function () {
     var rules = {
-    name:  { ok: function (v) { return /^[A-Za-z][A-Za-z\s'.\-]*$/.test(v); },
-             msg: 'Name can only contain letters and spaces (no numbers or symbols).' },
-    phone: { ok: function (v) { return /^[0-9]{9,12}$/.test(v); },
-             msg: 'Phone number must be digits only, 9 to 12 numbers (e.g. 0123456789).' }
+      name:  { ok: function (v) { return /^[A-Za-z][A-Za-z\s'.\-]*$/.test(v); },
+               msg: 'Name can only contain letters and spaces (no numbers or symbols).' },
+      phone: { ok: function (v) { return /^[0-9]{9,12}$/.test(v); },
+               msg: 'Phone number must be digits only, 9 to 12 numbers (e.g. 0123456789).' }
     };
     
     function check(input) {
@@ -1319,7 +1553,7 @@ const auth = getAuth(app);
     
     document.addEventListener('input', function (e) { check(e.target); });
     document.addEventListener('focusout', function (e) { check(e.target); });
-    })();
-    </script>
-  </body>
+  })();
+  </script>
+</body>
 </html>
