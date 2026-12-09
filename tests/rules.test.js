@@ -54,4 +54,20 @@ await assertFails(setDoc(doc(db, "bookings", "2026-11-15_10-30"), {
 }));
 console.log("PASS: Past slot rejected.");
 
+
+// Test 4: booking with a valid optional email succeeds
+await assertSucceeds(setDoc(doc(db, "bookings", "2026-11-21_10-30"), {
+  ...validPayload, dateKey: "2026-11-21", idempotencyKey: "uuid-3", bookingRef: "#AS-5001", email: "ali@example.com", lang: "en"
+}));
+console.log("PASS: Booking with valid email saved.");
+
+// Test 5: malformed or oversized email is rejected
+await assertFails(setDoc(doc(db, "bookings", "2026-11-22_10-30"), {
+  ...validPayload, dateKey: "2026-11-22", idempotencyKey: "uuid-4", bookingRef: "#AS-5002", email: "not-an-email"
+}));
+await assertFails(setDoc(doc(db, "bookings", "2026-11-23_10-30"), {
+  ...validPayload, dateKey: "2026-11-23", idempotencyKey: "uuid-5", bookingRef: "#AS-5003", email: "a@" + "b".repeat(260) + ".com"
+}));
+console.log("PASS: Invalid email rejected.");
+
 await testEnv.cleanup();
