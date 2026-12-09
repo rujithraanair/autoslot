@@ -334,6 +334,12 @@
             <p class="field-error mt-1 hidden text-xs" style="color:#ef4444"></p>
           </label>
           <label class="block">
+            <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400">Email <span class="font-normal text-slate-400 dark:text-slate-500">(optional)</span></span>
+            <input name="email" type="email" inputmode="email" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="e.g. name@example.com" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 transition-colors duration-300" />
+            <p class="field-error mt-1 hidden text-xs" style="color:#ef4444"></p>
+            <p class="mt-1.5 text-[11px] leading-4 text-slate-500 dark:text-slate-400">We'll email your booking confirmation to this address. If you cancel, we'll email you a cancellation notice too.</p>
+          </label>
+          <label class="block">
             <span class="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-400">Plate Number</span>
             <input name="plate" type="text" required placeholder="e.g. JQV 1234" class="w-full rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 text-sm uppercase outline-none ring-amber-500/40 placeholder:text-slate-400 dark:placeholder:text-slate-500 placeholder:normal-case focus:ring-2 transition-colors duration-300" />
           </label>
@@ -356,7 +362,7 @@
           </label>
           <label class="flex items-start gap-3 rounded-xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-3 py-3 transition-colors duration-300">
             <input id="privacy-consent" name="consent" type="checkbox" required class="mt-1 h-4 w-4 accent-amber-500" />
-            <span class="text-xs leading-5 text-slate-600 dark:text-slate-300">I agree to AutoSlot storing my booking details for this workshop visit. Privacy consent is required to continue.</span>
+            <span class="text-xs leading-5 text-slate-600 dark:text-slate-300">I agree to AutoSlot storing my booking details and emailing me about this booking. Privacy consent is required to continue.</span>
           </label>
           <button id="submit-booking-btn" type="submit" class="w-full rounded-xl bg-amber-500 py-3.5 text-sm font-bold text-white dark:text-ink transition hover:bg-amber-400 disabled:opacity-50 shadow-sm">
             Confirm booking
@@ -370,6 +376,11 @@
         <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Your booking reference is</p>
         <p id="booking-number" class="mt-3 rounded-xl border border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 px-5 py-2 text-lg font-extrabold tracking-wide text-amber-600 dark:text-amber-400">#AS-1029</p>
         <p class="mt-4 max-w-xs text-sm text-slate-600 dark:text-slate-300">Please arrive 10 minutes early. Save your booking reference for arrival check-in.</p>
+        <div id="notify-success-note" role="status" aria-live="polite" class="hidden mt-4 w-full max-w-xs items-start gap-2.5 rounded-xl border border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 px-3 py-3 text-left text-xs leading-5 text-slate-700 dark:text-slate-200">
+          <svg id="notify-spinner" class="mt-0.5 h-4 w-4 shrink-0 animate-spin text-amber-500" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" class="opacity-25"></circle><path fill="currentColor" class="opacity-75" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>
+          <span id="notify-icon" class="hidden mt-0.5 shrink-0 text-sm font-bold leading-4"></span>
+          <span id="notify-text"></span>
+        </div>
         <button id="success-home-btn" type="button" class="mt-8 w-full rounded-xl bg-amber-500 py-3.5 text-sm font-bold text-white dark:text-ink shadow-sm">Back to Home</button>
       </div>
     </section>
@@ -876,6 +887,121 @@ const auth = getAuth(app);
       showScreen("booking");
     }
 
+    // ==========================================
+    // EMAIL NOTICES (free, no server) - sent from the browser through EmailJS
+    // Set these three values after creating your free EmailJS account (see NOTIFICATIONS_SETUP.md).
+    // The public key is designed to be public; restrict it to your domain in the EmailJS dashboard.
+    // ==========================================
+    const EMAILJS = {
+      serviceId: "service_1b4t0yx",
+      templateId: "template_wv7hlfk",
+      publicKey: "PmMNl4PfI0EeCEKby",
+      business: "ISZ Auto Exhaust"
+    };
+
+    const EMAIL_COPY = {
+      labels: { ref: "Booking number", date: "Date", time: "Time", service: "Service" },
+      hello: "Dear {name},",
+      signoff: "Kind regards,",
+      autoNote: "This is an automated message. Please do not reply to this email.",
+      confirmed: {
+        subject: "Booking confirmed - {ref} | {biz}",
+        badge: "BOOKING CONFIRMED",
+        intro: "Thank you for booking with {biz}. Your appointment is confirmed - here are your details:",
+        outro: "Please arrive 10 minutes early and quote your booking number at check-in. If you need to cancel, you can do so on our booking page up to 2 hours before your slot using \"Cancel my booking\" (booking number + phone number)."
+      },
+      cancelledByCustomer: {
+        subject: "Booking cancelled - {ref} | {biz}",
+        badge: "BOOKING CANCELLED",
+        intro: "This is to confirm that you have cancelled your booking with {biz}. The cancelled booking was:",
+        outro: "Your slot has been released. You are welcome to book a new appointment on our booking page at any time."
+      },
+      cancelledByStaff: {
+        subject: "Booking cancelled - {ref} | {biz}",
+        badge: "BOOKING CANCELLED",
+        intro: "We are sorry to let you know that your booking with {biz} has been cancelled by the workshop. The cancelled booking was:",
+        outro: "We apologise for the inconvenience. Please contact us or make a new booking on our booking page at a time that suits you."
+      }
+    };
+
+    function emailDate(dateKey) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateKey || ""));
+      if (!m) return String(dateKey || "");
+      return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("en-GB", {
+        weekday: "long", day: "numeric", month: "long", year: "numeric"
+      });
+    }
+
+    /**
+     * kind: "confirmed" | "cancelled". b: booking data (+ cancelledBy for cancellations).
+     * Never throws. Returns null = nothing to send, true = sent, false = failed.
+     */
+    async function sendNoticeEmail(kind, b) {
+      const to = String(b.email || "").trim();
+      if (!to) return null;
+      if (!EMAILJS.publicKey || EMAILJS.publicKey.startsWith("YOUR_")) {
+        console.info("Email notices are not configured yet (see EMAILJS settings in indexCopy.html).");
+        return null;
+      }
+      const c = (window.AUTOSLOT_EMAIL_COPY && window.AUTOSLOT_EMAIL_COPY[window.AUTOSLOT_LANG]) || EMAIL_COPY;
+      const block = kind === "confirmed" ? c.confirmed
+        : b.cancelledBy === "customer" ? c.cancelledByCustomer : c.cancelledByStaff;
+      const fill = (str) => str.replace("{ref}", b.bookingRef).replace("{biz}", EMAILJS.business).replace("{name}", b.name);
+      try {
+        const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            service_id: EMAILJS.serviceId,
+            template_id: EMAILJS.templateId,
+            user_id: EMAILJS.publicKey,
+            template_params: {
+              to_email: to,
+              subject: fill(block.subject),
+              business: EMAILJS.business,
+              badge: block.badge,
+              badge_color: kind === "confirmed" ? "#059669" : "#dc2626",
+              greeting: fill(c.hello),
+              intro: fill(block.intro),
+              label_ref: c.labels.ref, ref: b.bookingRef,
+              label_date: c.labels.date, date: emailDate(b.dateKey),
+              label_time: c.labels.time, time: b.end ? `${b.time} - ${b.end}` : b.time,
+              label_service: c.labels.service, service: b.service,
+              outro: block.outro,
+              signoff: c.signoff,
+              auto_note: c.autoNote
+            }
+          })
+        });
+        if (!res.ok) throw new Error(`EmailJS ${res.status}: ${await res.text()}`);
+        return true;
+      } catch (err) {
+        console.warn("Email notice failed:", err.message);
+        return false;
+      }
+    }
+
+    // "Sending your confirmation... please wait" box on the success screen
+    let emailNoteToken = 0;
+    function setEmailNote(state, email) {
+      const box = document.getElementById("notify-success-note");
+      if (state === "hidden") { box.classList.add("hidden"); box.classList.remove("flex"); return; }
+      const sending = state === "sending";
+      const ok = state === "sent";
+      document.getElementById("notify-text").textContent = sending
+        ? `Sending your confirmation to ${email}\u2026 please wait a moment and keep this page open.`
+        : ok
+          ? `Confirmation sent to ${email}. Please check your inbox (and spam folder).`
+          : "We couldn't send the confirmation email, but your booking is confirmed. Please save your booking number above.";
+      document.getElementById("notify-spinner").classList.toggle("hidden", !sending);
+      const icon = document.getElementById("notify-icon");
+      icon.classList.toggle("hidden", sending);
+      icon.textContent = ok ? "\u2713" : "!";
+      icon.style.color = ok ? "#059669" : "#dc2626";
+      box.classList.remove("hidden");
+      box.classList.add("flex");
+    }
+
     // ATOMIC TRANSACTION + IDEMPOTENCY SUBMIT
     bookingForm.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -902,12 +1028,15 @@ const auth = getAuth(app);
       const docId = `${selectedSlot.dateItem.key}_${selectedSlot.slot.id24}`;
       const bookingRefDoc = doc(db, "bookings", docId);
       const generatedRef = `#AS-${1000 + Math.floor(Math.random() * 9000)}`;
+      const customerEmail = String(formData.get("email") || "").trim().toLowerCase();
+      let createdNow = false; // true only when THIS attempt wrote the booking (not an idempotent retry)
 
       submitBookingBtn.disabled = true;
       submitBookingBtn.textContent = "Confirming...";
 
       try {
         const finalRef = await runTransaction(db, async (transaction) => {
+          createdNow = false;
           const existingSnap = await transaction.get(bookingRefDoc);
 
           if (existingSnap.exists()) {
@@ -918,6 +1047,7 @@ const auth = getAuth(app);
             throw new Error("SLOT_TAKEN");
           }
 
+          createdNow = true;
           transaction.set(bookingRefDoc, {
             bookingRef: generatedRef,
             idempotencyKey: activeAttemptKey,
@@ -933,6 +1063,7 @@ const auth = getAuth(app);
             model: String(formData.get("model")).trim(),
             service: String(formData.get("service")),
             notes: String(formData.get("notes") || "").trim(),
+            ...(customerEmail ? { email: customerEmail } : {}),
             createdAt: serverTimestamp()
           });
 
@@ -940,6 +1071,23 @@ const auth = getAuth(app);
         });
 
         cachedSuccessRef = finalRef;
+        const myNoteToken = ++emailNoteToken;
+        if (createdNow && customerEmail) {
+          // The booking is already saved. An email problem must never affect it - we only report the result.
+          setEmailNote("sending", customerEmail);
+          sendNoticeEmail("confirmed", {
+            email: customerEmail, bookingRef: finalRef,
+            name: String(formData.get("name")).trim(),
+            dateKey: selectedSlot.dateItem.key,
+            time: selectedSlot.slot.time, end: selectedSlot.slot.end,
+            service: String(formData.get("service"))
+          }).then((result) => {
+            if (myNoteToken !== emailNoteToken) return; // customer already moved on to another booking
+            setEmailNote(result === null ? "hidden" : result ? "sent" : "failed", customerEmail);
+          });
+        } else {
+          setEmailNote("hidden");
+        }
         bookingNumberEl.textContent = finalRef;
         bookingFormWrap.classList.add("hidden");
         successWrap.classList.remove("hidden");
@@ -1261,7 +1409,7 @@ const auth = getAuth(app);
       cancelYesBtn.disabled = true;
       try {
         const bookingDoc = doc(db, "bookings", docId);
-        await runTransaction(db, async (tx) => {
+        const cancelledData = await runTransaction(db, async (tx) => {
           const snap = await tx.get(bookingDoc);
           if (!snap.exists()) throw Object.assign(new Error("gone"), { code: "app/already-cancelled" });
           tx.set(doc(db, "cancelledBookings", `${docId}_${Date.now()}`), {
@@ -1271,9 +1419,11 @@ const auth = getAuth(app);
             cancelledAt: serverTimestamp()
           });
           tx.delete(bookingDoc);
+          return snap.data();
         });
         clearCancelUI();
         cancelMessage(`Booking ${ref} cancelled. The slot is open again.`, true);
+        sendNoticeEmail("cancelled", { ...cancelledData, cancelledBy: "staff" });
       } catch (err) {
         console.error("Cancel failed:", err.code, err.message);
         cancelModal.classList.add("hidden");
@@ -1397,7 +1547,7 @@ const auth = getAuth(app);
       yesBtn.disabled = true;
       try {
         const bookingDoc = doc(db, "bookings", docId);
-        await runTransaction(db, async (tx) => {
+        const cancelledData = await runTransaction(db, async (tx) => {
           const snap = await tx.get(bookingDoc);
           if (!snap.exists()) throw Object.assign(new Error("gone"), { code: "app/already-cancelled" });
           const b = snap.data();
@@ -1410,11 +1560,17 @@ const auth = getAuth(app);
             cancelledAt: serverTimestamp()
           });
           tx.delete(bookingDoc);
+          return b;
         });
         custCancelRef.value = "";
         custCancelPhone.value = "";
         custCancelResult.innerHTML = "";
-        custCancelMessage(`Booking ${ref} has been cancelled. The slot is open again.`, true);
+        custCancelMessage(
+          `Booking ${ref} has been cancelled. The slot is open again.` +
+            (cancelledData.email ? " A cancellation notice is being emailed to you." : ""),
+          true
+        );
+        sendNoticeEmail("cancelled", { ...cancelledData, cancelledBy: "customer" });
       } catch (err) {
         console.error("Customer cancel failed:", err.code, err.message);
         custCancelResult.innerHTML = "";
@@ -1535,7 +1691,9 @@ const auth = getAuth(app);
       name:  { ok: function (v) { return /^[A-Za-z][A-Za-z\s'.\-]*$/.test(v); },
                msg: 'Name can only contain letters and spaces (no numbers or symbols).' },
       phone: { ok: function (v) { return /^[0-9]{9,12}$/.test(v); },
-               msg: 'Phone number must be digits only, 9 to 12 numbers (e.g. 0123456789).' }
+               msg: 'Phone number must be digits only, 9 to 12 numbers (e.g. 0123456789).' },
+      email: { ok: function (v) { return v.length <= 254 && /^[^@\s]+@[^@\s]+[.][^@\s]+$/.test(v); },
+               msg: 'Please enter a valid email address.' }
     };
     
     function check(input) {
@@ -1555,5 +1713,6 @@ const auth = getAuth(app);
     document.addEventListener('focusout', function (e) { check(e.target); });
   })();
   </script>
+  <script src="i18n.js"></script>
 </body>
 </html>
