@@ -148,7 +148,57 @@
     "We couldn't find a booking with that booking number and phone number. Please check both and try again.": ["Tiada tempahan ditemui dengan nombor tempahan dan telefon tersebut. Sila semak dan cuba lagi.", "找不到该预约编号和手机号码对应的预约，请核对后重试。"],
     "Name can only contain letters and spaces (no numbers or symbols).": ["Nama hanya boleh mengandungi huruf dan ruang.", "姓名只能包含字母和空格（不含数字或符号）。"],
     "Phone number must be digits only, 9 to 12 numbers (e.g. 0123456789).": ["Nombor telefon mesti 9 hingga 12 digit sahaja.", "手机号码必须为 9 至 12 位数字。"],
-    "Please enter a valid email address.": ["Sila masukkan alamat e-mel yang sah.", "请输入有效的电子邮件地址。"]
+    "Please enter a valid email address.": ["Sila masukkan alamat e-mel yang sah.", "请输入有效的电子邮件地址。"],
+    // --- Sprint 3: manual body text, About Us & Services, footer ---
+    "Check the dipstick when the engine is cool. Oil should sit between MIN and MAX and look amber, not black sludge. Most cars need a change every 5,000–10,000 km.": ["Semak dipstik apabila enjin sejuk. Paras minyak perlu berada antara MIN dan MAX dan berwarna kuning keemasan, bukan hitam pekat. Kebanyakan kereta perlu menukar minyak setiap 5,000–10,000 km.", "在引擎冷却时检查机油尺。油面应在 MIN 与 MAX 之间，颜色呈琥珀色，而不是黑色油泥。大多数汽车每 5,000–10,000 公里需要更换一次机油。"],
+    "Check pressure monthly (door sticker or owner’s manual). Tread should be above 1.6 mm for cars. Replace tyres that are cracked, bald, or unevenly worn.": ["Semak tekanan tayar setiap bulan (pada pelekat pintu atau buku manual pemilik). Kedalaman bunga tayar kereta mesti melebihi 1.6 mm. Tukar tayar yang retak, botak atau haus tidak sekata.", "每月检查胎压（见车门贴纸或车主手册）。汽车胎纹深度应大于 1.6 毫米。轮胎若有裂纹、磨平或磨损不均，请更换。"],
+    "Squealing, a spongy pedal, or a longer stopping distance means a workshop visit. Do not wait — brakes are safety-critical for both cars and motorcycles.": ["Bunyi berdecit, pedal terasa lembik, atau jarak brek yang lebih panjang bermakna anda perlu ke bengkel. Jangan tangguh — brek penting untuk keselamatan, baik kereta mahupun motosikal.", "刹车发出尖叫声、踏板发软或刹车距离变长，都表示需要到车厂检查。请勿拖延——刹车关系到安全，汽车和摩托车都一样。"],
+    "Look at the translucent reservoir when the engine is cold. Keep it between the marks. Never open a hot radiator cap — steam can cause burns.": ["Lihat tangki penyejuk lut sinar apabila enjin sejuk. Pastikan paras berada di antara tanda yang ditetapkan. Jangan sekali-kali membuka penutup radiator yang panas — wap boleh menyebabkan lecur.", "在引擎冷却时查看半透明的冷却液水箱，液位应保持在刻度线之间。切勿打开过热的水箱盖——蒸汽可能造成烫伤。"],
+    "Slow cranking or dim lights often mean a weak battery. Keep terminals clean and tight. Most batteries last 2–4 years in hot weather.": ["Enjin sukar dihidupkan atau lampu malap selalunya bermakna bateri lemah. Pastikan terminal bersih dan ketat. Kebanyakan bateri bertahan 2–4 tahun dalam cuaca panas.", "启动无力或灯光变暗，通常表示电池电量不足。请保持电极端子清洁并拧紧。在炎热天气下，大多数电池可使用 2–4 年。"],
+    "Clean and lube the chain every 500–800 km, or after rain. Check slack against the owner’s manual. A dry, rusty, or overly tight chain can snap or wear the sprocket.": ["Bersihkan dan lincirkan rantai setiap 500–800 km, atau selepas hujan. Semak kekenduran rantai mengikut buku manual pemilik. Rantai yang kering, berkarat atau terlalu ketat boleh putus atau merosakkan sprocket.", "每行驶 500–800 公里或雨后，请清洁并润滑链条。按车主手册检查链条松紧度。链条干燥、生锈或过紧，可能断裂或磨损链轮。"],
+    "Check engine": ["Periksa enjin", "发动机故障灯"],
+    "— book a scan; it can be a sensor or a real fault.": ["— tempah imbasan; ia mungkin masalah sensor atau kerosakan sebenar.", "— 请预约检测；可能是传感器问题，也可能是真正的故障。"],
+    "Oil can": ["Lampu minyak", "机油警示灯"],
+    "— stop safely; running with low oil can destroy the engine.": ["— berhenti dengan selamat; memandu dengan minyak rendah boleh merosakkan enjin.", "— 请安全停车；机油不足时继续行驶可能损坏发动机。"],
+    "— charging problem; you may stall soon.": ["— masalah pengecasan; kenderaan mungkin mati tidak lama lagi.", "— 充电系统故障；车辆可能很快熄火。"],
+    "Temperature": ["Suhu", "水温灯"],
+    "— overheating; pull over and let it cool.": ["— terlalu panas; berhenti di tepi jalan dan biarkan sejuk.", "— 过热；请靠边停车并等待冷却。"],
+    "ABS / brake": ["ABS / brek", "ABS / 刹车"],
+    "— reduced braking safety; get it checked.": ["— keselamatan brek berkurang; sila dapatkan pemeriksaan.", "— 刹车安全性下降；请尽快检查。"],
+    "Hazard lights on, pull well off the road, and use a spare or call assistance. Do not drive far on a flat — it can wreck the rim. Motorcycles: walk the bike to a safe spot.": ["Hidupkan lampu kecemasan, berhenti jauh dari jalan, dan guna tayar ganti atau minta bantuan. Jangan memandu jauh dengan tayar pancit — ia boleh merosakkan rim. Motosikal: tolak motosikal ke tempat yang selamat.", "打开危险警示灯，把车开到远离车道的位置，使用备胎或呼叫救援。不要在爆胎状态下行驶太远——可能损坏轮圈。摩托车：请推车到安全地点。"],
+    "Turn off the AC, turn on the heater to pull heat from the engine, and stop as soon as it is safe. Wait until cold before checking coolant. If you see steam, stay back.": ["Matikan penghawa dingin, hidupkan pemanas untuk menyalurkan haba dari enjin, dan berhenti sebaik sahaja selamat. Tunggu sehingga sejuk sebelum menyemak penyejuk. Jika nampak wap, jauhkan diri.", "关闭空调，打开暖风以帮助散发引擎热量，并在安全时尽快停车。等引擎完全冷却后再检查冷却液。如看到蒸汽，请远离。"],
+    "Try jump-start cables (red to positive, black to a metal ground) or a portable pack. If it dies again the same day, the battery or alternator needs a workshop check.": ["Cuba kabel penyambung bateri (merah ke positif, hitam ke bahagian logam sebagai bumi) atau pek kuasa mudah alih. Jika bateri mati lagi pada hari yang sama, bateri atau alternator perlu diperiksa di bengkel.", "可使用跳线（红色接正极，黑色接金属接地处）或便携式启动电源。如果当天再次无法启动，说明电池或发电机需要到车厂检查。"],
+    "About Us & Services": ["Tentang Kami & Perkhidmatan", "关于我们与服务"],
+    "See what we offer and how to reach us.": ["Lihat perkhidmatan kami dan cara menghubungi kami.", "了解我们的服务及联系方式。"],
+    "View services →": ["Lihat perkhidmatan →", "查看服务 →"],
+    "About ISZ Auto Exhaust": ["Tentang ISZ Auto Exhaust", "关于 ISZ Auto Exhaust"],
+    "ISZ Auto Exhaust is an exhaust workshop in Taman Hormat, Johor Bahru. We repair, replace and custom-build exhaust systems, and we also handle general vehicle servicing and repairs. You can book a slot online instead of calling or messaging.": ["ISZ Auto Exhaust ialah bengkel ekzos di Taman Hormat, Johor Bahru. Kami membaiki, menggantikan dan membuat sistem ekzos tersuai, dan turut mengendalikan servis serta pembaikan kenderaan am. Anda boleh menempah slot dalam talian tanpa perlu menelefon atau menghantar mesej.", "ISZ Auto Exhaust 是位于新山 Taman Hormat 的排气管车厂。我们提供排气管维修、更换和定制服务，也承接一般车辆保养与维修。您可以在线预约时段，无需致电或发送消息。"],
+    "Exhaust services": ["Perkhidmatan ekzos", "排气管服务"],
+    "General vehicle services": ["Perkhidmatan kenderaan am", "一般车辆服务"],
+    "Standard exhaust replacement": ["Penggantian ekzos standard", "标准排气管更换"],
+    "Full standard sets and silent rear mufflers for rusted, broken or leaking exhausts.": ["Set ekzos standard lengkap dan muffler belakang senyap untuk ekzos yang berkarat, rosak atau bocor.", "为生锈、损坏或漏气的排气管提供整套标准排气管及静音后消音器。"],
+    "Custom piping and fabrication": ["Paip tersuai dan fabrikasi", "定制排气管与加工"],
+    "Full or partial custom piping in steel or stainless steel, plus custom brackets and flanges.": ["Paip tersuai penuh atau separa dalam keluli atau keluli tahan karat, termasuk braket dan bebibir tersuai.", "全段或部分定制钢管或不锈钢管，并可定制支架和法兰。"],
+    "Extractors and flexi pipes": ["Extractor dan paip fleksi", "排气歧管与软管"],
+    "4-2-1 and 4-1 extractors, extractor gaskets and flexible exhaust pipes.": ["Extractor 4-2-1 dan 4-1, gasket extractor dan paip ekzos fleksibel.", "4-2-1 和 4-1 排气歧管、歧管垫片及柔性排气管。"],
+    "Mufflers, bullets and tips": ["Muffler, bullet dan hujung ekzos", "消音器、中段及尾喉"],
+    "S-flow, straight-flow and twin-tip mufflers, centre boxes (bullets), and resonators.": ["Muffler S-flow, straight-flow dan hujung berkembar, kotak tengah (bullet) dan resonator.", "S-flow、直通式及双尾喉消音器、中段（bullet）和共鸣器。"],
+    "Welding and leak repair": ["Kimpalan dan baiki kebocoran", "焊接与漏气维修"],
+    "Patching leaking pipes, replacing blown gaskets, fixing broken brackets and pipes that knock against the car body.": ["Menampal paip bocor, menukar gasket yang rosak, membaiki braket patah dan paip yang berlaga dengan badan kereta.", "修补漏气管道、更换损坏的垫片、修理断裂的支架，以及处理碰撞车身的排气管。"],
+    "Vehicle servicing": ["Servis kenderaan", "车辆保养"],
+    "Routine periodic maintenance and oil and filter servicing.": ["Penyelenggaraan berkala dan servis minyak serta penapis.", "定期保养，以及机油和滤清器更换。"],
+    "Car air-conditioning": ["Penghawa dingin kereta", "汽车空调"],
+    "Aircond diagnostics, servicing and repairs.": ["Diagnostik, servis dan pembaikan aircond.", "空调检测、保养与维修。"],
+    "Suspension and brakes": ["Suspensi dan brek", "悬挂与刹车"],
+    "Undercarriage suspension work and brake servicing.": ["Kerja suspensi bahagian bawah kenderaan dan servis brek.", "底盘悬挂作业及刹车保养。"],
+    "Engine repair": ["Pembaikan enjin", "发动机维修"],
+    "General mechanical troubleshooting and engine repair.": ["Diagnosis mekanikal am dan pembaikan enjin.", "一般机械故障排查与发动机维修。"],
+    "Ready to book?": ["Sedia untuk menempah?", "准备预约了吗？"],
+    "Choose a date and slot on the home page.": ["Pilih tarikh dan slot di halaman utama.", "请在首页选择日期和时段。"],
+    "Book a Workshop Slot": ["Tempah Slot Bengkel", "预约车间时段"],
+    "Opening hours": ["Waktu operasi", "营业时间"],
+    "Call": ["Telefon", "致电"],
+    "Open in Google Maps": ["Buka dalam Google Maps", "在 Google 地图中打开"]
   };
   var PLACEHOLDERS = {
     "Full name": ["Nama penuh", "全名"],
@@ -174,6 +224,13 @@
   ];
   var IDX = { ms: 0, zh: 1 };
 
+  // 12-hour times: "10:30 AM" -> "10:30 PG" (Malay) / "上午10:30" (Mandarin). Only used on elements with data-time.
+  function tl(s) {
+    if (lang === "ms") return s.replace(/(\d{1,2}:\d{2}) AM\b/g, "$1 PG").replace(/(\d{1,2}:\d{2}) PM\b/g, "$1 PTG");
+    if (lang === "zh") return s.replace(/(\d{1,2}:\d{2}) AM\b/g, "上午$1").replace(/(\d{1,2}:\d{2}) PM\b/g, "下午$1");
+    return s;
+  }
+
   function tr(s) {
     var i = IDX[lang];
     if (i === undefined) return s;
@@ -194,6 +251,8 @@
     if (lang === "en") return;
     if (root.nodeType === 3) {
       var v = tr(root.nodeValue);
+      var par = root.parentNode;
+      if (par && par.hasAttribute && par.hasAttribute("data-time")) v = tl(v);
       if (v !== root.nodeValue) root.nodeValue = v;
       return;
     }
