@@ -1,5 +1,5 @@
-const CACHE_NAME = "autoslot-shell-v5";
-const SHELL_ASSETS = ["/indexCopy.html", "/manifest.json", "/i18n.js"];
+const CACHE_NAME = "autoslot-shell-v7";
+const SHELL_ASSETS = ["/indexCopy.html", "/manifest.json", "/i18n.js", "/isz-logo.png", "/isz-workshop.webp", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

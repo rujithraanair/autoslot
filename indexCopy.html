@@ -60,25 +60,33 @@
       justify-content: center;
       font-size: 2rem;
     }
+  
+    /* Sprint 3: footer sits under every screen */
+    #app-shell { display: flex; flex-direction: column; }
+    #app-shell > section { min-height: 0; flex: 1 0 auto; }
+    #app-footer { flex-shrink: 0; }
   </style>
 </head>
 <body class="font-sans text-slate-900 dark:text-slate-100 bg-white dark:bg-ink antialiased transition-colors duration-300">
 
-  <div class="min-h-screen w-full bg-white dark:bg-ink relative transition-colors duration-300 overflow-x-hidden">
+  <div id="app-shell" class="min-h-screen w-full bg-white dark:bg-ink relative transition-colors duration-300 overflow-x-hidden">
 
     <!-- Screen 1: Home -->
     <section id="screen-home" class="flex min-h-screen w-full flex-col px-5 sm:px-8 lg:px-14 xl:px-20 pb-8 pt-6 md:pt-8">
       <header class="mb-6 flex flex-wrap items-center justify-between gap-3 md:mb-7">
         <div class="flex items-center gap-3">
-          <span class="flex h-10 w-10 md:h-11 md:w-11 items-center justify-center rounded-xl bg-amber-500 text-sm md:text-base font-extrabold text-white dark:text-ink shadow-sm">AS</span>
+          <img src="./isz-logo.png?v=sprint3" alt="ISZ Auto Exhaust logo" width="44" height="44" class="h-10 w-10 md:h-11 md:w-11 rounded-xl object-cover shadow-sm" />
           <div>
             <h1 class="text-xl md:text-2xl font-extrabold tracking-tight">AutoSlot</h1>
             <p class="text-xs md:text-sm text-slate-500 dark:text-slate-400">ISZ Auto Exhaust · Workshop bookings</p>
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          <button id="manual-header-btn" type="button" class="hidden sm:inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-600 dark:border-line dark:bg-panel dark:text-slate-300 transition hover:border-amber-500/40 hover:text-amber-500">
+        <div class="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+          <button id="manual-header-btn" type="button" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 sm:px-4 py-2 text-[10px] sm:text-xs font-semibold text-slate-600 dark:border-line dark:bg-panel dark:text-slate-300 transition hover:border-amber-500/40 hover:text-amber-500">
             Vehicle Care Manual
+          </button>
+          <button id="about-header-btn" type="button" class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 sm:px-4 py-2 text-[10px] sm:text-xs font-semibold text-slate-600 dark:border-line dark:bg-panel dark:text-slate-300 transition hover:border-amber-500/40 hover:text-amber-500">
+            About Us &amp; Services
           </button>
           <button id="theme-toggle" type="button" aria-label="Toggle theme" class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-amber-500 border border-slate-200 dark:border-line dark:bg-panel transition hover:bg-slate-100 dark:hover:bg-line">
             <span id="theme-icon-light" class="hidden text-xl">☀️</span>
@@ -88,7 +96,7 @@
       </header>
 
       <!-- US04 : Beginner's Vehicle Care Manual entry (SULAM) -->
-      <button id="manual-entry-btn" type="button" class="mb-6 w-full overflow-hidden rounded-2xl border border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/10 text-left shadow-sm transition hover:border-amber-500/60 hover:shadow-md">
+      <button id="manual-entry-btn" type="button" class="mb-3 w-full overflow-hidden rounded-2xl border border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/10 text-left shadow-sm transition hover:border-amber-500/60 hover:shadow-md">
         <div class="flex flex-col sm:flex-row">
           <div class="care-photo h-36 sm:h-auto sm:w-52 lg:w-64 shrink-0" data-icon="📘">
             <img src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=900&q=80" alt="Workshop technician checking a vehicle engine" onerror="this.style.display='none'; this.parentElement.classList.add('care-photo-fallback');" />
@@ -100,6 +108,15 @@
             <span class="mt-3 inline-flex text-sm font-semibold text-amber-600 dark:text-amber-400">Open the manual →</span>
           </div>
         </div>
+      </button>
+
+      <!-- Sprint 3 : About Us & Services entry -->
+      <button id="about-entry-btn" type="button" class="mb-6 flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-4 py-4 text-left shadow-sm transition hover:border-amber-500/60 hover:shadow-md">
+        <span>
+          <span class="block text-base font-bold text-slate-900 dark:text-white">About Us &amp; Services</span>
+          <span class="mt-0.5 block text-sm text-slate-600 dark:text-slate-300">See what we offer and how to reach us.</span>
+        </span>
+        <span class="shrink-0 text-sm font-semibold text-amber-600 dark:text-amber-400">View services →</span>
       </button>
 
       <div class="mb-3 flex items-center justify-between gap-2">
@@ -116,7 +133,7 @@
           <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">Available slots</p>
           <p id="selected-date-label" class="text-xs md:text-sm text-slate-500 dark:text-slate-400"></p>
         </div>
-        <p id="hours-label" class="text-xs text-slate-500 shrink-0">10:30 AM – 6:30 PM</p>
+        <p id="hours-label" data-time="1" class="text-xs text-slate-500 shrink-0">10:30 AM – 6:30 PM</p>
       </div>
 
       <div id="closed-banner" class="mb-4 hidden flex-1 flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 dark:border-line dark:bg-panel px-4 py-12 text-center transition-colors duration-300">
@@ -285,6 +302,69 @@
       </div>
     </section>
 
+    <!-- Sprint 3 : About Us & Services -->
+    <section id="screen-about" class="hidden min-h-screen w-full flex-col px-5 sm:px-8 lg:px-14 xl:px-20 pb-10 pt-6 md:pt-8">
+      <div class="w-full max-w-5xl mx-auto">
+        <button id="back-home-from-about" type="button" class="mb-5 text-sm font-semibold text-amber-500 dark:text-amber-400 hover:underline">← Back to Home</button>
+
+        <!-- Real ISZ Auto Exhaust workshop photo supplied by the owner -->
+        <div class="relative isolate overflow-hidden rounded-3xl border border-slate-200 dark:border-line shadow-lg">
+          <img src="./isz-workshop.webp?v=sprint3" alt="Front entrance of ISZ Auto Exhaust workshop" class="h-64 w-full object-cover sm:h-80 md:h-[26rem]" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent"></div>
+          <div class="absolute inset-x-0 bottom-0 p-5 sm:p-8">
+            <p class="text-xs font-bold uppercase tracking-[0.18em] text-amber-300">Welcome to ISZ Auto Exhaust</p>
+            <h2 class="mt-2 text-2xl font-extrabold text-white sm:text-4xl">Workshop care you can count on.</h2>
+            <p class="mt-2 max-w-2xl text-sm text-white/85 sm:text-base">Exhaust solutions, vehicle servicing and practical repairs — with convenient online workshop bookings.</p>
+          </div>
+        </div>
+
+        <div class="mt-6 grid gap-4 md:grid-cols-[1.2fr_0.8fr]">
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-line dark:bg-panel sm:p-6">
+            <p class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Get to know us</p>
+            <h3 class="mt-2 text-xl font-extrabold text-slate-900 dark:text-white">About ISZ Auto Exhaust</h3>
+            <p class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">ISZ Auto Exhaust is an exhaust workshop in Taman Hormat, Johor Bahru. We repair, replace and custom-build exhaust systems, and also handle general vehicle servicing and repairs. AutoSlot makes it easier to choose an available date and book a workshop slot online.</p>
+          </div>
+          <div class="rounded-2xl border border-amber-500/30 bg-amber-50 p-5 dark:bg-amber-500/10 sm:p-6">
+            <p class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Visit our workshop</p>
+            <h3 class="mt-2 text-lg font-extrabold text-slate-900 dark:text-white">Need help with your vehicle?</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-300">Contact the workshop if you would like to ask about a service before making a booking.</p>
+            <p class="mt-4 text-sm font-semibold text-slate-900 dark:text-white" data-biz-text="phoneDisplay"></p>
+            <a data-biz-href="mapUrl" target="_blank" rel="noopener" class="mt-3 inline-flex items-center gap-2 text-sm font-bold text-amber-700 hover:underline dark:text-amber-400">Get directions <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+
+        <div class="mt-9">
+          <p class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">What we do</p>
+          <h3 class="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">Our services</h3>
+          <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">From exhaust work to everyday vehicle maintenance, explore some of the services available at our workshop.</p>
+        </div>
+
+        <h4 class="mt-6 text-base font-extrabold text-slate-900 dark:text-white">Exhaust services</h4>
+        <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-line dark:bg-panel"><span class="text-2xl" aria-hidden="true">🔧</span><h5 class="mt-3 font-bold text-slate-900 dark:text-white">Exhaust replacement</h5><p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Standard exhaust sets and rear mufflers for worn, damaged or leaking exhaust systems.</p></article>
+          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-line dark:bg-panel"><span class="text-2xl" aria-hidden="true">🛠️</span><h5 class="mt-3 font-bold text-slate-900 dark:text-white">Custom piping & fabrication</h5><p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Custom exhaust piping, brackets and flanges to suit the vehicle and required setup.</p></article>
+          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-line dark:bg-panel"><span class="text-2xl" aria-hidden="true">⚙️</span><h5 class="mt-3 font-bold text-slate-900 dark:text-white">Extractors & flexi pipes</h5><p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Extractor systems, gaskets and flexible exhaust pipe replacement.</p></article>
+          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-line dark:bg-panel"><span class="text-2xl" aria-hidden="true">🚘</span><h5 class="mt-3 font-bold text-slate-900 dark:text-white">Mufflers & exhaust tips</h5><p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Mufflers, centre boxes, resonators and exhaust tips.</p></article>
+          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-line dark:bg-panel"><span class="text-2xl" aria-hidden="true">🔩</span><h5 class="mt-3 font-bold text-slate-900 dark:text-white">Welding & leak repairs</h5><p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Repairing exhaust leaks, damaged pipes, gaskets and loose brackets.</p></article>
+        </div>
+
+        <h4 class="mt-8 text-base font-extrabold text-slate-900 dark:text-white">General vehicle services</h4>
+        <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-line dark:bg-panel"><span class="text-2xl" aria-hidden="true">🛢️</span><h5 class="mt-3 font-bold text-slate-900 dark:text-white">Vehicle servicing</h5><p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Routine maintenance, engine oil and filter servicing.</p></article>
+          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-line dark:bg-panel"><span class="text-2xl" aria-hidden="true">❄️</span><h5 class="mt-3 font-bold text-slate-900 dark:text-white">Car air-conditioning</h5><p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Air-conditioning checks, servicing and repairs.</p></article>
+          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-line dark:bg-panel"><span class="text-2xl" aria-hidden="true">🛞</span><h5 class="mt-3 font-bold text-slate-900 dark:text-white">Suspension & brakes</h5><p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Undercarriage, suspension and brake servicing.</p></article>
+          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-line dark:bg-panel"><span class="text-2xl" aria-hidden="true">🚗</span><h5 class="mt-3 font-bold text-slate-900 dark:text-white">Engine repairs</h5><p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">General mechanical troubleshooting and engine repair.</p></article>
+        </div>
+
+        <div class="mt-9 rounded-2xl border border-amber-500/30 bg-amber-50 p-6 text-center dark:bg-amber-500/10 sm:p-8">
+          <p class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Book with AutoSlot</p>
+          <h3 class="mt-2 text-xl font-extrabold text-slate-900 dark:text-white">Ready to visit the workshop?</h3>
+          <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Choose a date and available time slot to make your booking.</p>
+          <button id="about-book-cta" type="button" class="mt-5 w-full rounded-xl bg-amber-500 px-8 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-amber-400 dark:text-ink sm:w-auto">Book a Workshop Slot</button>
+        </div>
+      </div>
+    </section>
+
     <!-- US06 : Customer cancels own booking (booking number + phone number) -->
     <section id="screen-cust-cancel" class="hidden min-h-screen w-full flex-col px-5 sm:px-8 lg:px-14 xl:px-20 pb-8 pt-6 md:pt-8">
       <div class="w-full max-w-xl mx-auto">
@@ -420,6 +500,36 @@
       <p id="staff-selected-date-label" class="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-300"></p>
       <div id="staff-bookings" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 pb-10"></div>
     </section>
+
+    <!-- Sprint 3 : footer on every screen -->
+    <footer id="app-footer" class="border-t border-slate-200 dark:border-line bg-slate-50 dark:bg-panel px-5 sm:px-8 lg:px-14 xl:px-20 py-6 text-sm transition-colors duration-300">
+      <div class="mx-auto flex w-full max-w-6xl flex-col gap-5 md:flex-row md:items-start md:justify-between">
+        <div class="flex items-start gap-3 md:max-w-sm">
+          <img src="./isz-logo.png?v=sprint3" alt="ISZ Auto Exhaust logo" width="48" height="48" class="h-12 w-12 shrink-0 rounded-xl object-cover" />
+          <div>
+            <p class="font-bold text-slate-900 dark:text-white">ISZ Auto Exhaust</p>
+            <p class="mt-0.5 text-xs text-slate-600 dark:text-slate-400" data-biz-text="address"></p>
+            <a data-biz-href="mapUrl" target="_blank" rel="noopener" class="mt-1 inline-block text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline">Open in Google Maps</a>
+          </div>
+        </div>
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Opening hours</p>
+          <ul id="footer-hours-list" class="mt-2 space-y-1 text-xs text-slate-600 dark:text-slate-300" aria-label="Workshop opening hours">
+            <li class="flex justify-between gap-6"><span>Sunday – Thursday</span><span class="font-semibold">10:30 AM – 6:30 PM</span></li>
+            <li class="flex justify-between gap-6"><span>Friday</span><span class="font-bold text-red-600 dark:text-red-400">CLOSED</span></li>
+            <li class="flex justify-between gap-6"><span>Saturday</span><span class="font-semibold">10:30 AM – 6:30 PM</span></li>
+          </ul>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <div class="flex flex-col justify-center rounded-2xl border border-slate-200 bg-white px-4 py-2 dark:border-line dark:bg-ink">
+            <span class="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Call us</span>
+            <span class="text-sm font-bold text-slate-800 dark:text-slate-100" data-biz-text="phoneDisplay"></span>
+          </div>
+          <a data-biz-href="waUrl" target="_blank" rel="noopener" class="inline-flex items-center rounded-full bg-amber-500 px-4 py-2 text-xs font-bold text-white dark:text-ink hover:bg-amber-400">WhatsApp</a>
+        </div>
+      </div>
+    </footer>
+
 
     <!-- US05 : Staff Login Modal (employee ID + password) -->
     <div id="passcode-modal" class="hidden fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/60 dark:bg-black/60 px-4 backdrop-blur-sm">
@@ -616,6 +726,7 @@ const auth = getAuth(app);
         });
       }
       document.getElementById("hours-label").textContent = `${format12Hour(startTotal)} – ${format12Hour(endTotal)}`;
+      updateFooterHours(startTotal, endTotal);
       return slots;
     }
 
@@ -653,7 +764,8 @@ const auth = getAuth(app);
       booking: document.getElementById("screen-booking"),
       staff: document.getElementById("screen-staff"),
       custCancel: document.getElementById("screen-cust-cancel"),
-      manual: document.getElementById("screen-manual")
+      manual: document.getElementById("screen-manual"),
+      about: document.getElementById("screen-about")
     };
 
     const dateRow = document.getElementById("date-row");
@@ -1598,6 +1710,45 @@ const auth = getAuth(app);
     document.getElementById("manual-header-btn").addEventListener("click", openManual);
     document.getElementById("back-home-from-manual").addEventListener("click", () => showScreen("home"));
     document.getElementById("manual-book-cta").addEventListener("click", () => {
+      showScreen("home");
+      requestAnimationFrame(() => {
+        const slots = document.getElementById("slot-list");
+        if (slots) slots.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+
+    // ---------- Sprint 3 : About Us & Services + footer ----------
+    // Business details live here (one place to edit). Hours come from the same settings as the booking calendar.
+    const BUSINESS = {
+      address: "84c, Jalan Tampoi, Lorong 3, Taman Hormat, 81200 Johor Bahru, Johor",
+      phoneDisplay: "+60 16-253 3576",
+      telUrl: "tel:+60162533576",
+      waUrl: "https://wa.me/60162533576",
+      mapUrl: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("84c, Jalan Tampoi, Lorong 3, Taman Hormat, 81200 Johor Bahru, Johor, Malaysia")
+    };
+    document.querySelectorAll("[data-biz-text]").forEach((el) => { el.textContent = BUSINESS[el.dataset.bizText]; });
+    document.querySelectorAll("[data-biz-href]").forEach((el) => { el.href = BUSINESS[el.dataset.bizHref]; });
+
+    function updateFooterHours(startTotal, endTotal) {
+      const hoursList = document.getElementById("footer-hours-list");
+      if (!hoursList) return;
+      const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const closedDays = new Set(workshopSettings.closedDays || [5]);
+      const hours = `${format12Hour(startTotal)} – ${format12Hour(endTotal)}`;
+      hoursList.innerHTML = dayNames.map((day, index) => {
+        const closed = closedDays.has(index);
+        return `<li class="flex justify-between gap-6"><span>${day}</span><span class="font-bold ${closed ? "text-red-600 dark:text-red-400" : "text-slate-800 dark:text-slate-100"}">${closed ? "CLOSED" : hours}</span></li>`;
+      }).join("");
+    }
+
+    function openAbout() {
+      showScreen("about");
+    }
+    document.getElementById("about-entry-btn").addEventListener("click", openAbout);
+    document.getElementById("about-header-btn").addEventListener("click", openAbout);
+    document.getElementById("back-home-from-about").addEventListener("click", () => showScreen("home"));
+    document.getElementById("about-book-cta").addEventListener("click", () => {
       showScreen("home");
       requestAnimationFrame(() => {
         const slots = document.getElementById("slot-list");
