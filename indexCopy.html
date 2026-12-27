@@ -92,69 +92,69 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-canvas: #FAF8F3;
-      --bg-overlay: rgba(250, 248, 243, 0.9);
+      --bg-canvas: #DEDACF;
+      --bg-overlay: rgba(222, 218, 207, 0.4);
       --bg-image: url("./light-mode-background.png?v=3");
-      --surface-card: #64DBE8;
-      --surface-subtle: #FFFFFF;
-      --surface-input: #FFFFFF;
-      --surface-footer: #04141E;
-      --surface-dark-btn: #04141E;
-      --border-card: #FF6D04;
-      --border-subtle: #FF6D04;
-      --border-accent: #FF6D04;
-      --border-hover: #FF6D04;
-      --text-primary: #04141E;
-      --text-ink: #04141E;
-      --text-muted: #04141E;
-      --accent-gold: #FF6D04;
-      --accent-green: #64DBE8;
+      --surface-card: #838236;
+      --surface-subtle: #DEDACF;
+      --surface-input: #DEDACF;
+      --surface-footer: #1C4E3D;
+      --surface-dark-btn: #13140E;
+      --border-card: #838236;
+      --border-subtle: #55553D;
+      --border-accent: #D19E2C;
+      --border-hover: #2D604D;
+      --text-primary: #13140E;
+      --text-ink: #13140E;
+      --text-muted: #55553D;
+      --accent-gold: #D19E2C;
+      --accent-green: #2D604D;
 
-      --badge-pending-bg: #FFFFFF;
-      --badge-pending-border: #FF6D04;
-      --badge-pending-text: #04141E;
-      --badge-arrived-bg: #64DBE8;
-      --badge-arrived-border: #04141E;
-      --badge-arrived-text: #04141E;
-      --badge-completed-bg: #FF6D04;
-      --badge-completed-border: #04141E;
-      --badge-completed-text: #04141E;
-      --badge-noshow-bg: #04141E;
-      --badge-noshow-border: #FF6D04;
-      --badge-noshow-text: #FF6D04;
+      --badge-pending-bg: #DEDACF;
+      --badge-pending-border: #55553D;
+      --badge-pending-text: #55553D;
+      --badge-arrived-bg: #2D604D;
+      --badge-arrived-border: #2D604D;
+      --badge-arrived-text: #FFFFFF;
+      --badge-completed-bg: #D19E2C;
+      --badge-completed-border: #D19E2C;
+      --badge-completed-text: #13140E;
+      --badge-noshow-bg: #13140E;
+      --badge-noshow-border: #55553D;
+      --badge-noshow-text: #FFFFFF;
     }
 
     .dark {
-      --bg-canvas: #04141E;
+      --bg-canvas: #101512;
       --bg-overlay: none;
       --bg-image: none;
-      --surface-card: #0A2230;
-      --surface-subtle: #0A2230;
-      --surface-input: #0A2230;
-      --surface-footer: #04141E;
-      --surface-dark-btn: #04141E;
-      --border-card: #64DBE8;
-      --border-subtle: #174257;
-      --border-accent: #FF6D04;
-      --border-hover: #FF6D04;
-      --text-primary: #64DBE8;
-      --text-ink: #FAF8F3;
-      --text-muted: #64DBE8;
-      --accent-gold: #FF6D04;
-      --accent-green: #64DBE8;
+      --surface-card: #19221E;
+      --surface-subtle: #19221E;
+      --surface-input: #101512;
+      --surface-footer: #19221E;
+      --surface-dark-btn: #101512;
+      --border-card: #354239;
+      --border-subtle: #354239;
+      --border-accent: #D19E2C;
+      --border-hover: #55553D;
+      --text-primary: #F5F2E8;
+      --text-ink: #F5F2E8;
+      --text-muted: #C8C5B7;
+      --accent-gold: #D19E2C;
+      --accent-green: #2D604D;
 
-      --badge-pending-bg: #0A2230;
-      --badge-pending-border: #64DBE8;
-      --badge-pending-text: #64DBE8;
-      --badge-arrived-bg: #64DBE8;
-      --badge-arrived-border: #64DBE8;
-      --badge-arrived-text: #04141E;
-      --badge-completed-bg: #FF6D04;
-      --badge-completed-border: #FF6D04;
-      --badge-completed-text: #04141E;
-      --badge-noshow-bg: #04141E;
-      --badge-noshow-border: #FF6D04;
-      --badge-noshow-text: #FF6D04;
+      --badge-pending-bg: #19221E;
+      --badge-pending-border: #55553D;
+      --badge-pending-text: #DEDACF;
+      --badge-arrived-bg: #1C4E3D;
+      --badge-arrived-border: #2D604D;
+      --badge-arrived-text: #F5F2E8;
+      --badge-completed-bg: rgba(209, 158, 44, 0.18);
+      --badge-completed-border: #D19E2C;
+      --badge-completed-text: #E8CB7C;
+      --badge-noshow-bg: #3B1F1E;
+      --badge-noshow-border: #8A403A;
+      --badge-noshow-text: #F1B3AD;
     }
 
     html, body {
@@ -268,36 +268,36 @@
       color: var(--badge-noshow-text);
     }
 
-    /* AutoSlot header -> Black Pearl (#04141E) with Turquoise Sea (#64DBE8) text */
+    /* Light Mode palette overrides */
     :root:not(.dark) #screen-home > header {
-      border-color: #FF6D04;
-      background-color: #FFFFFF;
-      color: #64DBE8;
+      border-color: #1C4E3D;
+      background-color: #1C4E3D;
+      color: #FFFFFF;
     }
     :root:not(.dark) #screen-home > header h1,
     :root:not(.dark) #screen-home > header p {
-      color: #04141E;
+      color: #FFFFFF;
     }
     :root:not(.dark) #screen-home > header button {
-      border-color: #FF6D04;
-      background-color: #FFFFFF;
-      color: #04141E;
+      border-color: #D19E2C;
+      background-color: #D19E2C;
+      color: #13140E;
     }
     :root:not(.dark) #screen-home > header button:hover {
-      border-color: #04141E;
-      background-color: #FF6D04;
-      color: #04141E;
+      border-color: #2D604D;
+      background-color: #2D604D;
+      color: #FFFFFF;
     }
 
-    /* Manual & Services -> White (#FFFFFF) box, Flush Orange (#FF6D04) border, Black Pearl (#04141E) text */
+    /* Manual banner and CTA surfaces */
     :root:not(.dark) #manual-entry-btn,
     :root:not(.dark) #manual-entry-btn > div > div,
     :root:not(.dark) #screen-manual > div:first-of-type > div:last-child,
     :root:not(.dark) #screen-manual > div:last-child,
     :root:not(.dark) #screen-staff > div.mb-5.rounded-2xl {
-      border-color: #FF6D04;
-      background-color: #FFFFFF;
-      color: #04141E;
+      border-color: #838236;
+      background-color: #838236;
+      color: #FFFFFF;
     }
     :root:not(.dark) #manual-entry-btn p,
     :root:not(.dark) #manual-entry-btn h2,
@@ -306,28 +306,28 @@
     :root:not(.dark) #screen-manual > div:first-of-type > div:last-child h2,
     :root:not(.dark) #screen-manual > div:last-child p,
     :root:not(.dark) #screen-staff > div.mb-5.rounded-2xl > p:first-child {
-      color: #04141E;
+      color: #FFFFFF;
     }
 
-    /* About Us & Services (1st SS) -> Flush Orange (#FF6D04), hover -> White (#FFFFFF) */
+    /* About Us & Services home card */
     :root:not(.dark) #about-entry-btn {
-      border-color: #FF6D04;
-      background-color: #FF6D04;
-      color: #04141E;
+      border-color: #838236;
+      background-color: #838236;
+      color: #FFFFFF;
     }
     :root:not(.dark) #about-entry-btn span {
-      color: #04141E;
+      color: #FFFFFF;
     }
     :root:not(.dark) #about-entry-btn:hover {
-      border-color: #FF6D04;
-      background-color: #FFFFFF;
-      color: #04141E;
+      border-color: #2D604D;
+      background-color: #838236;
+      color: #FFFFFF;
     }
     :root:not(.dark) #about-entry-btn:hover span {
-      color: #04141E;
+      color: #FFFFFF;
     }
 
-    /* Booking form inputs, consent box & confirm button -> Flush Orange (#FF6D04) border */
+    /* Booking form inputs and consent box */
     :root:not(.dark) #screen-booking input:not([type="checkbox"]),
     :root:not(.dark) #screen-booking select,
     :root:not(.dark) #screen-booking textarea,
@@ -335,27 +335,27 @@
     :root:not(.dark) form input:not([type="checkbox"]),
     :root:not(.dark) form select,
     :root:not(.dark) form textarea {
-      border-color: #FF6D04;
-      background-color: #FFFFFF;
-      color: #04141E;
+      border-color: #55553D;
+      background-color: #DEDACF;
+      color: #13140E;
     }
     :root:not(.dark) #screen-booking input:focus,
     :root:not(.dark) #screen-booking select:focus,
     :root:not(.dark) #screen-booking textarea:focus {
-      border-color: #04141E;
-      outline-color: #FF6D04;
+      border-color: #D19E2C;
+      outline-color: #D19E2C;
     }
 
-    /* Cancel my booking & Staff Page -> Flush Orange (#FF6D04) border + hover */
+    /* Cancel my booking and Staff Page buttons */
     :root:not(.dark) #cancel-booking-btn,
     :root:not(.dark) a[href*="cancel"],
     :root:not(.dark) button[id*="cancel"],
     :root:not(.dark) #staff-page-btn,
     :root:not(.dark) a[href*="staff"],
     :root:not(.dark) button[id*="staff"]:not(#staff-logout-btn) {
-      border-color: #04141E;
-      background-color: #FF6D04;
-      color: #04141E;
+      border-color: #838236;
+      background-color: #838236;
+      color: #FFFFFF;
     }
     :root:not(.dark) #cancel-booking-btn:hover,
     :root:not(.dark) a[href*="cancel"]:hover,
@@ -363,67 +363,72 @@
     :root:not(.dark) #staff-page-btn:hover,
     :root:not(.dark) a[href*="staff"]:hover,
     :root:not(.dark) button[id*="staff"]:not(#staff-logout-btn):hover {
-      border-color: #04141E;
-      background-color: #64DBE8;
-      color: #04141E;
+      border-color: #D19E2C;
+      background-color: #D19E2C;
+      color: #13140E;
     }
 
-    /* Main page labels ("Pick a date", "Available slots", date label, hours label) -> Flush Orange (#FF6D04) */
+    /* Main page labels */
     :root:not(.dark) #screen-home > p,
     :root:not(.dark) #screen-home > div > p,
     :root:not(.dark) #selected-date-label,
     :root:not(.dark) #hours-label,
     :root:not(.dark) [id*="date-strip"] :is(h2, h3, p, span, button):not([aria-pressed="true"]),
     :root:not(.dark) #slot-list ~ * :is(h2, h3, p, span) {
-      color: #FF6D04;
+      color: #55553D;
     }
 
-    /* Date boxes & slot cards -> Turquoise Sea (#64DBE8) borders */
+    /* Date boxes and selected date */
     :root:not(.dark) #date-row > button {
-      border-color: #64DBE8;
+      border-color: #55553D;
     }
-    /* Picked date box (last SS) -> Black Pearl (#04141E) bg, Turquoise Sea (#64DBE8) text */
+    /* Picked date stays satin gold */
     :root:not(.dark) #date-row > button.bg-amber-500 {
-      border-color: #64DBE8;
-      background-color: #04141E;
-      color: #64DBE8;
+      border-color: #D19E2C;
+      background-color: #D19E2C;
+      color: #13140E;
     }
     :root:not(.dark) #date-row > button.bg-amber-500 * {
-      color: #64DBE8;
+      color: #13140E;
+    }
+    :root:not(.dark) #manual-tabs button.bg-amber-500 {
+      border-color: #D19E2C;
+      background-color: #D19E2C;
+      color: #13140E;
     }
 
     :root:not(.dark) #slot-list > button:not(:disabled) {
-      border-color: #64DBE8;
-      background-color: #148799;
+      border-color: #D19E2C;
+      background-color: #838236;
     }
     :root:not(.dark) #slot-list > button:not(:disabled) > div:first-child > div,
     :root:not(.dark) #slot-list > button:not(:disabled) > div:nth-child(2) > span:last-child {
       color: #FFFFFF;
     }
-    /* "Available" pill -> Black Pearl (#04141E) bg, Turquoise Sea (#64DBE8) text & dot */
+    /* Available pill uses the jungle accent */
     :root:not(.dark) #slot-list > button:not(:disabled) > div:nth-child(2) > span:first-child {
-      background-color: #04141E;
-      color: #64DBE8;
+      background-color: #2D604D;
+      color: #FFFFFF;
     }
     :root:not(.dark) #slot-list > button:not(:disabled) > div:nth-child(2) > span:first-child > span {
-      background-color: #64DBE8;
+      background-color: #DEDACF;
     }
-    /* Disabled slot cards (4th SS): time & range -> Black Pearl (#04141E), status pill stays Flush Orange (#FF6D04) */
+    /* Disabled slot cards retain bone surfaces */
     :root:not(.dark) #slot-list > button:disabled {
-      border-color: #64DBE8;
-      background-color: #FFFFFF;
-      color: #04141E;
+      border-color: #55553D;
+      background-color: #DEDACF;
+      color: #13140E;
     }
     :root:not(.dark) #slot-list > button:disabled > div:first-child,
     :root:not(.dark) #slot-list > button:disabled > div:first-child * {
-      color: #04141E;
+      color: #13140E;
     }
     :root:not(.dark) #slot-list > button:disabled > div:nth-child(2) > span:first-child,
     :root:not(.dark) #slot-list > button:disabled > div:nth-child(2) > span:first-child * {
-      color: #FF6D04;
+      color: #55553D;
     }
 
-    /* Full-viewport info/about layout WITHOUT solid orange fill + Flush Orange borders on cards */
+    /* About and service surfaces */
     :root:not(.dark) #screen-about {
       min-height: 100dvh;
       width: 100%;
@@ -433,86 +438,90 @@
     :root:not(.dark) #screen-about .rounded-2xl,
     :root:not(.dark) #screen-services article,
     :root:not(.dark) #screen-services .rounded-2xl {
-      border-color: #FF6D04;
-      background-color: #FFFFFF;
-      color: #04141E;
+      border-color: #838236;
+      background-color: #838236;
+      color: #FFFFFF;
     }
     :root:not(.dark) #screen-about article h5,
     :root:not(.dark) #screen-about article p,
     :root:not(.dark) #screen-services article h5,
     :root:not(.dark) #screen-services article p {
-      color: #04141E;
+      color: #FFFFFF;
+    }
+    :root:not(.dark) #screen-about .rounded-2xl p.text-slate-600,
+    :root:not(.dark) #screen-about .rounded-2xl p.text-slate-700 {
+      color: #FFFFFF;
     }
 
-    /* Bottom CTA box on About screen -> Turquoise Sea (#64DBE8) box, Black Pearl (#04141E) border */
+    /* Bottom CTA box on About screen */
     :root:not(.dark) #screen-about > div > div:last-child {
-      border-color: #FF6D04;
-      background-color: #FFFFFF;
-      color: #04141E;
+      border-color: #838236;
+      background-color: #838236;
+      color: #FFFFFF;
     }
     :root:not(.dark) #screen-about > div > div:last-child :is(p, h3) {
-      color: #04141E;
+      color: #FFFFFF;
     }
-    /* Book a Workshop Slot button (2nd SS -> Flush Orange, 3rd SS -> Turquoise on hover) */
+    /* Book a Workshop Slot button */
     :root:not(.dark) #about-book-cta {
-      border: 1px solid #04141E;
-      background-color: #04141E;
-      color: #64DBE8;
+      border: 1px solid #1C4E3D;
+      background-color: #1C4E3D;
+      color: #FFFFFF;
     }
     :root:not(.dark) #about-book-cta:hover {
-      border-color: #04141E;
-      background-color: #64DBE8;
-      color: #04141E;
+      border-color: #2D604D;
+      background-color: #2D604D;
+      color: #FFFFFF;
     }
 
-    /* Guide/manual banner -> Black Pearl (#04141E) box, Turquoise Sea (#64DBE8) text */
+    /* Guide/manual banner */
     :root:not(.dark) #screen-manual .rounded-2xl:has(h1, h2),
     :root:not(.dark) [data-manual-banner="true"],
     :root:not(.dark) #screen-manual > div:first-child > div:last-child {
-      border-color: #FF6D04;
-      background-color: #04141E;
-      color: #64DBE8;
+      border-color: #838236;
+      background-color: #838236;
+      color: #FFFFFF;
     }
     :root:not(.dark) #screen-manual > div:first-child > div:last-child :is(h1, h2, h3, p, span) {
-      color: #64DBE8;
+      color: #FFFFFF;
     }
 
-    /* Cancel a Booking box -> Black Pearl (#04141E), text -> Turquoise Sea (#64DBE8), Find -> Flush Orange (#FF6D04) */
+    /* Cancel a Booking box */
     :root:not(.dark) #cancel-booking-card,
     :root:not(.dark) [data-cancel-card="true"],
     :root:not(.dark) #screen-staff > div:has(#cancel-ref-input) {
-      border-color: #FF6D04;
-      background-color: #FFFFFF;
-      color: #64DBE8;
+      border-color: #838236;
+      background-color: #838236;
+      color: #FFFFFF;
     }
     :root:not(.dark) #cancel-booking-card :is(label, h2, h3, p, span),
     :root:not(.dark) #screen-staff > div:has(#cancel-ref-input) :is(label, h2, h3, p, span) {
-      color: #148799;
+      color: #FFFFFF;
     }
     :root:not(.dark) #cancel-ref-input {
-      border-color: #FF6D04;
-      background-color: #FFFFFF;
-      color: #04141E;
+      border-color: #DEDACF;
+      background-color: #DEDACF;
+      color: #13140E;
     }
     :root:not(.dark) #cancel-ref-input::placeholder {
-      color: #04141E;
+      color: #55553D;
       opacity: 0.65;
     }
     :root:not(.dark) #cancel-ref-input:focus {
-      border-color: #64DBE8;
+      border-color: #D19E2C;
     }
     :root:not(.dark) #cancel-booking-card button,
     :root:not(.dark) #screen-staff > div:has(#cancel-ref-input) button[type="submit"],
     :root:not(.dark) #cancel-find-btn {
-      border-color: #04141E;
-      background-color: #FF6D04;
-      color: #04141E;
+      border-color: #D19E2C;
+      background-color: #D19E2C;
+      color: #13140E;
     }
 
-    /* Footer stays Black Pearl (#04141E) with Turquoise Sea (#64DBE8) text */
+    /* Footer stays jungle green with white text */
     :root:not(.dark) #app-footer {
-      border-color: #FF6D04;
-      background-color: #FFFFFF;
+      border-color: #1C4E3D;
+      background-color: #1C4E3D;
     }
     :root:not(.dark) #app-footer,
     :root:not(.dark) #app-footer p,
@@ -521,31 +530,201 @@
     :root:not(.dark) #app-footer #footer-hours-list,
     :root:not(.dark) #app-footer #footer-hours-list span,
     :root:not(.dark) #app-footer a[data-biz-href="mapUrl"] {
-      color: #04141E;
+      color: #FFFFFF;
     }
     :root:not(.dark) #app-footer .flex.flex-col.justify-center {
-      border-color: #FF6D04;
-      background-color: #04141E;
+      border-color: #DEDACF;
+      background-color: #DEDACF;
     }
     :root:not(.dark) #app-footer .flex.flex-col.justify-center span {
-      color: #64DBE8;
+      color: #13140E;
     }
     :root:not(.dark) #app-footer a[data-biz-href="waUrl"] {
-      background-color: #FF6D04;
-      color: #04141E;
+      background-color: #838236;
+      color: #FFFFFF;
     }
 
     :root:not(.dark) #change-pw-btn,
     :root:not(.dark) #staff-logout-btn {
-      border-color: #FF6D04;
-      background-color: #148799;
+      border-color: #13140E;
+      background-color: #13140E;
       color: #FFFFFF;
     }
     :root:not(.dark) #change-pw-btn:hover,
     :root:not(.dark) #staff-logout-btn:hover {
-      border-color: #04141E;
-      background-color: #FF6D04;
-      color: #04141E;
+      border-color: #838236;
+      background-color: #838236;
+      color: #FFFFFF;
+    }
+
+    :root:not(.dark) #passcode-modal > div {
+      border-color: #838236;
+      background-color: #DEDACF;
+    }
+    :root:not(.dark) #login-emp-id,
+    :root:not(.dark) #passcode-input {
+      border-color: #55553D;
+      background-color: #DEDACF;
+      color: #13140E;
+    }
+    :root:not(.dark) #login-emp-id:focus,
+    :root:not(.dark) #passcode-input:focus {
+      border-color: #D19E2C;
+    }
+    :root:not(.dark) #passcode-cancel {
+      background-color: #838236;
+      color: #FFFFFF;
+    }
+    :root:not(.dark) #passcode-cancel:hover {
+      background-color: #55553D;
+      color: #FFFFFF;
+    }
+    :root:not(.dark) #passcode-submit {
+      background-color: #1C4E3D;
+      color: #FFFFFF;
+    }
+    :root:not(.dark) #passcode-submit:hover {
+      background-color: #2D604D;
+      color: #FFFFFF;
+    }
+
+    html.dark,
+    html.dark body,
+    html.dark #app-shell {
+      background-color: #101512;
+      color: #F5F2E8;
+    }
+    html.dark [class~="dark:bg-ink"] {
+      background-color: #101512;
+    }
+    html.dark [class~="dark:bg-panel"] {
+      background-color: #19221E;
+    }
+    html.dark [class~="dark:bg-line"] {
+      background-color: #354239;
+    }
+    html.dark [class~="dark:border-line"] {
+      border-color: #354239;
+    }
+    html.dark [class*="dark:bg-amber-"],
+    html.dark [class*="bg-amber-"] {
+      background-color: rgba(209, 158, 44, 0.14);
+    }
+    html.dark [class*="dark:border-amber-"],
+    html.dark [class*="border-amber-"] {
+      border-color: #D19E2C;
+    }
+    html.dark [class*="dark:text-amber-"],
+    html.dark [class*="text-amber-"] {
+      color: #D19E2C;
+    }
+    html.dark [class*="dark:bg-jungle-"],
+    html.dark [class*="bg-jungle-"],
+    html.dark [class*="dark:bg-emerald-"],
+    html.dark [class*="bg-emerald-"] {
+      background-color: #1C4E3D;
+    }
+    html.dark [class*="dark:border-jungle-"],
+    html.dark [class*="border-jungle-"],
+    html.dark [class*="dark:border-emerald-"],
+    html.dark [class*="border-emerald-"] {
+      border-color: #2D604D;
+    }
+    html.dark [class*="dark:text-jungle-"],
+    html.dark [class*="text-jungle-"] {
+      color: #C1D5C7;
+    }
+    html.dark [class*="dark:text-emerald-"],
+    html.dark [class*="text-emerald-"] {
+      color: #C1D5C7;
+    }
+    html.dark [class*="text-slate-"] {
+      color: #C8C5B7;
+    }
+    html.dark [class~="dark:text-ink"] {
+      color: #13140E;
+    }
+    html.dark [class*="dark:border-slate-"],
+    html.dark [class*="border-slate-"] {
+      border-color: #354239;
+    }
+    html.dark [class*="dark:bg-slate-"] {
+      background-color: #19221E;
+    }
+    html.dark [class*="text-red-"] {
+      color: #F1B3AD;
+    }
+    html.dark [class*="border-red-"] {
+      border-color: #8A403A;
+    }
+    html.dark [class*="bg-red-"] {
+      background-color: #8A302D;
+    }
+    html.dark [class*="dark:hover:bg-line"]:hover {
+      background-color: #354239;
+    }
+    html.dark [class*="dark:hover:bg-panel"]:hover {
+      background-color: #19221E;
+    }
+    html.dark [class*="dark:hover:bg-slate-"]:hover {
+      background-color: #354239;
+    }
+    html.dark [class*="hover:bg-amber-"]:hover {
+      background-color: #D19E2C;
+      color: #13140E;
+    }
+    html.dark [class~="bg-amber-500"] {
+      background-color: #D19E2C;
+      color: #13140E;
+    }
+    html.dark [class*="hover:border-amber-"]:hover {
+      border-color: #D19E2C;
+    }
+    html.dark #manual-tabs button.bg-amber-500 {
+      border-color: #D19E2C;
+      background-color: #D19E2C;
+      color: #13140E;
+    }
+    html.dark [class*="hover:bg-jungle-"]:hover {
+      background-color: #2D604D;
+      color: #FFFFFF;
+    }
+    html.dark [class*="hover:bg-emerald-"]:hover {
+      background-color: #2D604D;
+      color: #FFFFFF;
+    }
+    html.dark #passcode-modal > div {
+      border-color: #354239;
+      background-color: #19221E;
+    }
+    html.dark #login-emp-id,
+    html.dark #passcode-input {
+      border-color: #55553D;
+      background-color: #101512;
+      color: #F5F2E8;
+    }
+    html.dark #login-emp-id:focus,
+    html.dark #passcode-input:focus {
+      border-color: #D19E2C;
+    }
+    html.dark #passcode-cancel {
+      background-color: #354239;
+      color: #F5F2E8;
+    }
+    html.dark #passcode-cancel:hover {
+      background-color: #55553D;
+      color: #FFFFFF;
+    }
+    html.dark #passcode-submit {
+      background-color: #1C4E3D;
+      color: #FFFFFF;
+    }
+    html.dark #passcode-submit:hover {
+      background-color: #2D604D;
+      color: #FFFFFF;
+    }
+    html.dark #passcode-error {
+      color: #F1B3AD;
     }
   </style>
 </head>
