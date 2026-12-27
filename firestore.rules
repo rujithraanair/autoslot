@@ -81,7 +81,26 @@ service cloud.firestore {
                 && request.resource.data.email.size() <= 254
                 && request.resource.data.email.matches("^[^@ ]+@[^@ ]+[.][^@ ]+$")));
 
-      allow update: if false;
+      allow update: if isStaff()
+        // Never allow staff attendance updates to alter core booking identity or status
+        && request.resource.data.status == resource.data.status
+        && request.resource.data.bookingRef == resource.data.bookingRef
+        && request.resource.data.dateKey == resource.data.dateKey
+        && request.resource.data.slotId24 == resource.data.slotId24
+        && request.resource.data.slotTimestamp == resource.data.slotTimestamp
+        // Only allow attendance fields to be added/changed/cleared
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly([
+               "attendanceStatus",
+               "attendanceUpdatedAt",
+               "attendanceUpdatedBy"
+             ])
+        // Enforce allowed attendance values (or null/unset for unrecorded/Pending)
+        && (
+          !("attendanceStatus" in request.resource.data)
+          || request.resource.data.attendanceStatus == null
+          || request.resource.data.attendanceStatus in ["arrived", "completed", "no-show"]
+        );
       // NEW: only active staff can cancel (delete) a booking
       // staff can cancel any booking; a customer can only cancel up to 2 hours before (US06)
       allow delete: if isStaff() || isCustomerCancelDelete();
