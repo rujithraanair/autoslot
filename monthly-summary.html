@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#DEDACF" />
+  <title>AutoSlot — Monthly Booking Summary</title>
+  <script>
+    try {
+      if (localStorage.getItem("autoslot-theme") === "dark") {
+        document.documentElement.classList.add("dark");
+        document.querySelector('meta[name="theme-color"]').setAttribute("content", "#101512");
+      }
+    } catch (e) {}
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #DEDACF;
+      --surface-card: #FFFFFF;
+      --surface-olive: #838236;
+      --surface-header: #1C4E3D;
+      --border-subtle: #C9C3B3;
+      --text-primary: #13140E;
+      --text-muted: #55553D;
+      --accent-gold: #D19E2C;
+      --accent-green: #2D604D;
+
+      /* KPI Status Colors (Light Mode) */
+      --stat-total-bg: #F8FAFC;
+      --stat-total-border: #CBD5E1;
+      --stat-total-text: #1E293B;
+
+      --stat-arrived-bg: #DBEAFE;
+      --stat-arrived-border: #60A5FA;
+      --stat-arrived-text: #1D4ED8;
+
+      --stat-completed-bg: #DCFCE7;
+      --stat-completed-border: #4ADE80;
+      --stat-completed-text: #15803D;
+
+      --stat-noshow-bg: #FEE2E2;
+      --stat-noshow-border: #F87171;
+      --stat-noshow-text: #B91C1C;
+
+      --stat-pending-bg: #FEF3C7;
+      --stat-pending-border: #FBBF24;
+      --stat-pending-text: #B45309;
+    }
+
+    .dark {
+      --bg-canvas: #101512;
+      --surface-card: #19221E;
+      --surface-olive: #19221E;
+      --surface-header: #19221E;
+      --border-subtle: #354239;
+      --text-primary: #F5F2E8;
+      --text-muted: #C8C5B7;
+      --accent-gold: #D19E2C;
+      --accent-green: #2D604D;
+
+      /* KPI Status Colors (Dark Mode) */
+      --stat-total-bg: #1E293B;
+      --stat-total-border: #475569;
+      --stat-total-text: #F8FAFC;
+
+      --stat-arrived-bg: rgba(37, 99, 235, 0.22);
+      --stat-arrived-border: #3B82F6;
+      --stat-arrived-text: #93C5FD;
+
+      --stat-completed-bg: rgba(22, 163, 74, 0.22);
+      --stat-completed-border: #22C55E;
+      --stat-completed-text: #86EFAC;
+
+      --stat-noshow-bg: rgba(220, 38, 38, 0.22);
+      --stat-noshow-border: #EF4444;
+      --stat-noshow-text: #FCA5A5;
+
+      --stat-pending-bg: rgba(217, 119, 6, 0.22);
+      --stat-pending-border: #F59E0B;
+      --stat-pending-text: #FCD34D;
+    }
+
+    body {
+      font-family: "Inter", system-ui, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+    }
+    .card {
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+    }
+    .site-header {
+      background-color: var(--surface-header);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .stat-total {
+      background-color: var(--stat-total-bg);
+      border: 1px solid var(--stat-total-border);
+      color: var(--stat-total-text);
+    }
+    .stat-arrived {
+      background-color: var(--stat-arrived-bg);
+      border: 1px solid var(--stat-arrived-border);
+      color: var(--stat-arrived-text);
+    }
+    .stat-completed {
+      background-color: var(--stat-completed-bg);
+      border: 1px solid var(--stat-completed-border);
+      color: var(--stat-completed-text);
+    }
+    .stat-noshow {
+      background-color: var(--stat-noshow-bg);
+      border: 1px solid var(--stat-noshow-border);
+      color: var(--stat-noshow-text);
+    }
+    .stat-pending {
+      background-color: var(--stat-pending-bg);
+      border: 1px solid var(--stat-pending-border);
+      color: var(--stat-pending-text);
+    }
+    .back-btn {
+      background-color: #13140E;
+      color: #FFFFFF;
+      border: 1px solid #13140E;
+    }
+    .back-btn:hover {
+      background-color: #838236;
+      border-color: #838236;
+    }
+    .export-btn {
+      background-color: #1C4E3D;
+      color: #FFFFFF;
+    }
+    .export-btn:hover {
+      background-color: #2D604D;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Header -->
+  <header class="site-header text-white shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="text-[11px] font-bold uppercase tracking-wider text-[#D19E2C]">Owner Report · US08</p>
+        <h1 class="text-xl font-extrabold">Monthly Booking Summary</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="theme-toggle" type="button" aria-label="Toggle theme" class="h-9 w-9 rounded-xl bg-black/25 hover:bg-black/40 text-sm flex items-center justify-center transition">
+          <span id="theme-icon-light">☀️</span>
+          <span id="theme-icon-dark" class="hidden">🌙</span>
+        </button>
+        <a href="indexCopy.html" class="back-btn rounded-xl px-3.5 py-2 text-xs font-semibold transition inline-flex items-center">
+          ← Back to Staff Calendar
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+    <!-- Controls -->
+    <div class="card rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <label for="summaryMonthPicker" class="text-xs font-bold uppercase tracking-wide" style="color: var(--text-muted)">Select Month</label>
+        <input
+          type="month"
+          id="summaryMonthPicker"
+          class="rounded-xl border border-[#C9C3B3] dark:border-[#354239] bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#D19E2C]"
+        />
+      </div>
+      <button
+        id="exportExcelBtn"
+        type="button"
+        class="export-btn rounded-xl px-4 py-2 text-sm font-semibold transition disabled:opacity-50"
+      >
+        Export Excel (.xlsx)
+      </button>
+    </div>
+
+    <!-- Error / Status Message -->
+    <p id="summaryStatusMsg" class="hidden rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-600 dark:text-red-300"></p>
+
+    <!-- Stat Cards -->
+    <section class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      <div class="stat-total rounded-2xl p-4 text-center shadow-sm">
+        <p class="text-[11px] font-bold uppercase opacity-75">Total</p>
+        <p id="statTotal" class="text-3xl font-extrabold mt-1">0</p>
+      </div>
+      <div class="stat-arrived rounded-2xl p-4 text-center shadow-sm">
+        <p class="text-[11px] font-bold uppercase opacity-90">Arrived</p>
+        <p id="statArrived" class="text-3xl font-extrabold mt-1">0</p>
+      </div>
+      <div class="stat-completed rounded-2xl p-4 text-center shadow-sm">
+        <p class="text-[11px] font-bold uppercase opacity-80">Completed</p>
+        <p id="statCompleted" class="text-3xl font-extrabold mt-1">0</p>
+      </div>
+      <div class="stat-noshow rounded-2xl p-4 text-center shadow-sm">
+        <p class="text-[11px] font-bold uppercase opacity-80">No-show</p>
+        <p id="statNoShow" class="text-3xl font-extrabold mt-1">0</p>
+      </div>
+      <div class="stat-pending rounded-2xl p-4 text-center shadow-sm col-span-2 sm:col-span-1">
+        <p class="text-[11px] font-bold uppercase opacity-80">Pending</p>
+        <p id="statPending" class="text-3xl font-extrabold mt-1">0</p>
+      </div>
+    </section>
+
+    <!-- Rate Bars -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="card rounded-2xl p-4 shadow-sm">
+        <div class="flex justify-between text-sm font-semibold mb-2">
+          <span>Completion Rate</span>
+          <span id="completionRateText" class="text-[#2D604D] dark:text-[#E8CB7C]">0%</span>
+        </div>
+        <div class="w-full bg-black/10 dark:bg-white/10 rounded-full h-2.5">
+          <div id="completionRateBar" class="bg-[#D19E2C] h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+      <div class="card rounded-2xl p-4 shadow-sm">
+        <div class="flex justify-between text-sm font-semibold mb-2">
+          <span>No-Show Rate</span>
+          <span id="noShowRateText" class="text-[#13140E] dark:text-[#F1B3AD]">0%</span>
+        </div>
+        <div class="w-full bg-black/10 dark:bg-white/10 rounded-full h-2.5">
+          <div id="noShowRateBar" class="bg-[#13140E] dark:bg-[#8A403A] h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Service Breakdown -->
+    <section class="card rounded-2xl shadow-sm overflow-hidden">
+      <div class="px-5 py-3 border-b border-[#C9C3B3] dark:border-[#354239] bg-black/5 dark:bg-white/5">
+        <h2 class="text-xs font-bold uppercase tracking-wide" style="color: var(--text-muted)">Bookings by Service</h2>
+      </div>
+      <table class="w-full text-sm text-left">
+        <thead class="text-xs uppercase" style="color: var(--text-muted)">
+          <tr class="border-b border-[#C9C3B3] dark:border-[#354239]">
+            <th class="px-5 py-2.5">Service</th>
+            <th class="px-5 py-2.5 text-right">Bookings</th>
+          </tr>
+        </thead>
+        <tbody id="serviceBreakdownBody" class="divide-y divide-[#C9C3B3]/60 dark:divide-[#354239]">
+          <tr>
+            <td colspan="2" class="px-5 py-4 text-center opacity-60">Loading...</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+    import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC_BCHU4hNnEBnDA3A2dE1UqxDVWPbJKPQ",
+      authDomain: "autoslot-74d52.firebaseapp.com",
+      projectId: "autoslot-74d52",
+      storageBucket: "autoslot-74d52.firebasestorage.app",
+      messagingSenderId: "510173401641",
+      appId: "1:510173401641:web:ffbcf2d8535222f97cc238",
+      measurementId: "G-LPZ2CWR0YJ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Theme toggle
+    const themeBtn = document.getElementById("theme-toggle");
+    const iconLight = document.getElementById("theme-icon-light");
+    const iconDark = document.getElementById("theme-icon-dark");
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+    function applyThemeIcons() {
+      const isDark = document.documentElement.classList.contains("dark");
+      iconLight.classList.toggle("hidden", isDark);
+      iconDark.classList.toggle("hidden", !isDark);
+      themeMeta.setAttribute("content", isDark ? "#101512" : "#DEDACF");
+    }
+    applyThemeIcons();
+    themeBtn.addEventListener("click", () => {
+      const isDark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("autoslot-theme", isDark ? "dark" : "light");
+      applyThemeIcons();
+    });
+
+    const monthPicker = document.getElementById("summaryMonthPicker");
+    const statusMsg = document.getElementById("summaryStatusMsg");
+
+    let latestSummary = {
+      yearMonth: "",
+      total: 0,
+      arrived: 0,
+      completed: 0,
+      noShow: 0,
+      pending: 0,
+      completionRate: 0,
+      noShowRate: 0,
+      serviceCounts: {},
+      rows: []
+    };
+
+    // Default to current month (YYYY-MM)
+    const now = new Date();
+    const defaultMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    monthPicker.value = defaultMonth;
+
+    async function loadMonthlySummary(yearMonth) {
+      statusMsg.classList.add("hidden");
+      if (!yearMonth) return;
+
+      const [year, month] = yearMonth.split("-").map(Number);
+      const startDate = `${yearMonth}-01`;
+      const lastDay = new Date(year, month, 0).getDate();
+      const endDate = `${yearMonth}-${String(lastDay).padStart(2, "0")}`;
+
+      try {
+        const q = query(
+          collection(db, "bookings"),
+          where("dateKey", ">=", startDate),
+          where("dateKey", "<=", endDate)
+        );
+        const snapshot = await getDocs(q);
+
+        let total = 0, arrived = 0, completed = 0, noShow = 0, pending = 0;
+        const serviceCounts = {};
+        const rows = [];
+
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          total++;
+
+          const status = String(data.attendanceStatus || "").toLowerCase();
+          if (status === "arrived") arrived++;
+          else if (status === "completed") completed++;
+          else if (status === "no-show") noShow++;
+          else pending++;
+
+          const serviceName = data.service || "Unspecified";
+          serviceCounts[serviceName] = (serviceCounts[serviceName] || 0) + 1;
+
+          rows.push({
+            Reference: data.bookingRef || docSnap.id,
+            Date: data.dateKey || "",
+            Time: data.end ? `${data.time} - ${data.end}` : (data.time || ""),
+            Customer: data.name || "",
+            Phone: data.phone || "",
+            Plate: data.plate || "",
+            Model: data.model || "",
+            Service: serviceName,
+            Attendance: data.attendanceStatus || "pending"
+          });
+        });
+
+        const completionRate = total > 0 ? Math.round((completed / total) * 100) : 0;
+        const noShowRate = total > 0 ? Math.round((noShow / total) * 100) : 0;
+
+        latestSummary = {
+          yearMonth, total, arrived, completed, noShow, pending,
+          completionRate, noShowRate, serviceCounts, rows
+        };
+
+        document.getElementById("statTotal").textContent = total;
+        document.getElementById("statArrived").textContent = arrived;
+        document.getElementById("statCompleted").textContent = completed;
+        document.getElementById("statNoShow").textContent = noShow;
+        document.getElementById("statPending").textContent = pending;
+
+        document.getElementById("completionRateText").textContent = `${completionRate}%`;
+        document.getElementById("completionRateBar").style.width = `${completionRate}%`;
+        document.getElementById("noShowRateText").textContent = `${noShowRate}%`;
+        document.getElementById("noShowRateBar").style.width = `${noShowRate}%`;
+
+        const tbody = document.getElementById("serviceBreakdownBody");
+        tbody.innerHTML = "";
+        const entries = Object.entries(serviceCounts).sort((a, b) => b[1] - a[1]);
+
+        if (entries.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="2" class="px-5 py-4 text-center opacity-60">No bookings found for ${yearMonth}</td></tr>`;
+        } else {
+          entries.forEach(([service, count]) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td class="px-5 py-2.5">${service}</td>
+              <td class="px-5 py-2.5 text-right font-semibold">${count}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+      } catch (err) {
+        console.error("Monthly summary error:", err);
+        statusMsg.textContent = "Could not load summary. Make sure you have internet access and Firestore rules allow reading bookings.";
+        statusMsg.classList.remove("hidden");
+      }
+    }
+
+    // Styled Excel Export (ExcelJS)
+    document.getElementById("exportExcelBtn").addEventListener("click", async () => {
+      if (!latestSummary.yearMonth) return;
+
+      const wb = new ExcelJS.Workbook();
+      wb.creator = "AutoSlot";
+      wb.created = new Date();
+
+      const thinBorder = {
+        top: { style: "thin", color: { argb: "FFC9C3B3" } },
+        left: { style: "thin", color: { argb: "FFC9C3B3" } },
+        bottom: { style: "thin", color: { argb: "FFC9C3B3" } },
+        right: { style: "thin", color: { argb: "FFC9C3B3" } }
+      };
+
+      // SHEET 1: SUMMARY
+      const wsSummary = wb.addWorksheet("Summary", {
+        views: [{ showGridLines: false }]
+      });
+      wsSummary.columns = [
+        { width: 30 },
+        { width: 18 },
+        { width: 22 }
+      ];
+
+      wsSummary.mergeCells("A1:C1");
+      const titleCell = wsSummary.getCell("A1");
+      titleCell.value = "AutoSlot — Monthly Booking Summary";
+      titleCell.font = { name: "Calibri", size: 16, bold: true, color: { argb: "FFFFFFFF" } };
+      titleCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1C4E3D" } };
+      titleCell.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+      wsSummary.getRow(1).height = 36;
+
+      wsSummary.mergeCells("A2:C2");
+      const subCell = wsSummary.getCell("A2");
+      subCell.value = `ISZ Auto Exhaust  ·  Report Month: ${latestSummary.yearMonth}`;
+      subCell.font = { name: "Calibri", size: 11, italic: true, color: { argb: "FF13140E" } };
+      subCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFD19E2C" } };
+      subCell.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+      wsSummary.getRow(2).height = 24;
+
+      wsSummary.addRow([]);
+
+      const kpiHeader = wsSummary.addRow(["Metric", "Count / Rate", "Notes"]);
+      kpiHeader.height = 24;
+      kpiHeader.eachCell((cell) => {
+        cell.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF838236" } };
+        cell.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+        cell.border = thinBorder;
+      });
+
+      const kpiRows = [
+        ["Total Bookings", latestSummary.total, "All bookings in selected month"],
+        ["Arrived", latestSummary.arrived, "Checked in at workshop"],
+        ["Completed", latestSummary.completed, "Service finished"],
+        ["No-Show", latestSummary.noShow, "Missed appointment"],
+        ["Pending", latestSummary.pending, "Awaiting arrival / update"],
+        ["Completion Rate", `${latestSummary.completionRate}%`, "Completed ÷ Total"],
+        ["No-Show Rate", `${latestSummary.noShowRate}%`, "No-Show ÷ Total"]
+      ];
+
+      const kpiBadgeColors = {
+        Arrived:   { bg: "FFDBEAFE", text: "FF1D4ED8" }, // Blue
+        Completed: { bg: "FFDCFCE7", text: "FF15803D" }, // Green
+        "No-Show": { bg: "FFFEE2E2", text: "FFB91C1C" }, // Red
+        Pending:   { bg: "FFFEF3C7", text: "FFB45309" }  // Amber
+      };
+
+      kpiRows.forEach((data, idx) => {
+        const row = wsSummary.addRow(data);
+        row.height = 22;
+        const isEven = idx % 2 === 1;
+        const badge = kpiBadgeColors[data[0]];
+
+        row.eachCell((cell, colNum) => {
+          cell.border = thinBorder;
+          cell.alignment = {
+            vertical: "middle",
+            horizontal: colNum === 2 ? "center" : "left",
+            indent: colNum === 2 ? 0 : 1
+          };
+
+          if (colNum === 2 && badge) {
+            cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: badge.bg } };
+            cell.font = { name: "Calibri", size: 11, bold: true, color: { argb: badge.text } };
+          } else {
+            cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: isEven ? "FFF5F2E8" : "FFFFFFFF" } };
+            cell.font = {
+              name: "Calibri",
+              size: 11,
+              bold: colNum === 1 || colNum === 2,
+              color: { argb: colNum === 3 ? "FF55553D" : "FF13140E" }
+            };
+          }
+        });
+      });
+
+      wsSummary.addRow([]);
+
+      const svcHeader = wsSummary.addRow(["Service Type", "Bookings", "Share"]);
+      svcHeader.height = 24;
+      svcHeader.eachCell((cell) => {
+        cell.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF838236" } };
+        cell.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+        cell.border = thinBorder;
+      });
+
+      const entries = Object.entries(latestSummary.serviceCounts).sort((a, b) => b[1] - a[1]);
+      if (entries.length === 0) {
+        const emptyRow = wsSummary.addRow(["No bookings found", 0, "0%"]);
+        emptyRow.eachCell((cell) => {
+          cell.border = thinBorder;
+          cell.font = { name: "Calibri", size: 11, italic: true, color: { argb: "FF55553D" } };
+        });
+      } else {
+        entries.forEach(([service, count], idx) => {
+          const share = latestSummary.total > 0 ? `${Math.round((count / latestSummary.total) * 100)}%` : "0%";
+          const row = wsSummary.addRow([service, count, share]);
+          row.height = 22;
+          const bg = idx % 2 === 1 ? "FFF5F2E8" : "FFFFFFFF";
+          row.eachCell((cell, colNum) => {
+            cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: bg } };
+            cell.font = { name: "Calibri", size: 11, bold: colNum === 2, color: { argb: "FF13140E" } };
+            cell.border = thinBorder;
+            cell.alignment = {
+              vertical: "middle",
+              horizontal: colNum === 1 ? "left" : "center",
+              indent: colNum === 1 ? 1 : 0
+            };
+          });
+        });
+      }
+
+      // SHEET 2: BOOKINGS
+      const wsBookings = wb.addWorksheet("Bookings", {
+        views: [{ state: "frozen", ySplit: 1 }]
+      });
+
+      wsBookings.columns = [
+        { header: "Reference", key: "Reference", width: 14 },
+        { header: "Date", key: "Date", width: 14 },
+        { header: "Time", key: "Time", width: 20 },
+        { header: "Customer", key: "Customer", width: 22 },
+        { header: "Phone", key: "Phone", width: 16 },
+        { header: "Plate", key: "Plate", width: 14 },
+        { header: "Model", key: "Model", width: 18 },
+        { header: "Service", key: "Service", width: 18 },
+        { header: "Attendance", key: "Attendance", width: 14 }
+      ];
+
+      const bkHeader = wsBookings.getRow(1);
+      bkHeader.height = 26;
+      bkHeader.eachCell((cell) => {
+        cell.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1C4E3D" } };
+        cell.alignment = { vertical: "middle", horizontal: "center" };
+        cell.border = thinBorder;
+      });
+
+      wsBookings.autoFilter = "A1:I1";
+
+      const statusStyles = {
+        arrived: { bg: "FF2D604D", text: "FFFFFFFF" },
+        completed: { bg: "FFD19E2C", text: "FF13140E" },
+        "no-show": { bg: "FF13140E", text: "FFFFFFFF" },
+        pending: { bg: "FFDEDACF", text: "FF55553D" }
+      };
+
+      latestSummary.rows.forEach((item, idx) => {
+        const row = wsBookings.addRow(item);
+        row.height = 22;
+        const zebraBg = idx % 2 === 1 ? "FFF5F2E8" : "FFFFFFFF";
+        const statusKey = String(item.Attendance || "pending").toLowerCase();
+        const badge = statusStyles[statusKey] || statusStyles.pending;
+
+        row.eachCell((cell, colNum) => {
+          cell.border = thinBorder;
+          cell.alignment = {
+            vertical: "middle",
+            horizontal: colNum === 9 || colNum === 1 || colNum === 2 || colNum === 6 ? "center" : "left"
+          };
+          if (colNum === 9) {
+            cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: badge.bg } };
+            cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: badge.text } };
+          } else {
+            cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: zebraBg } };
+            cell.font = { name: "Calibri", size: 11, color: { argb: "FF13140E" } };
+          }
+        });
+      });
+
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `AutoSlot-Summary-${latestSummary.yearMonth}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    monthPicker.addEventListener("change", (e) => loadMonthlySummary(e.target.value));
+    loadMonthlySummary(defaultMonth);
+  </script>
+</body>
+</html>
