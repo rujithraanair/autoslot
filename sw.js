@@ -1,4 +1,4 @@
-const CACHE_NAME = "autoslot-shell-v7";
+const CACHE_NAME = "autoslot-shell-v8";
 const SHELL_ASSETS = ["/indexCopy.html", "/manifest.json", "/i18n.js", "/isz-logo.png", "/isz-workshop.webp", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (event) => {
