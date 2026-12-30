@@ -800,7 +800,7 @@
       </div>
 
       <div id="closed-banner" class="mb-4 hidden flex-1 flex-col items-center justify-center rounded-2xl border border-bone-border bg-bone-muted dark:border-line dark:bg-panel px-4 py-12 text-center transition-colors duration-300">
-        <p class="text-base md:text-lg font-bold text-slate-800 dark:text-slate-200">Closed on Fridays</p>
+        <p id="closed-banner-title" class="text-base md:text-lg font-bold text-slate-800 dark:text-slate-200">Closed on Fridays</p>
         <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">The workshop is not taking bookings this day. Please choose another date.</p>
       </div>
 
@@ -1162,6 +1162,14 @@
       </div>
       <div id="staff-date-row" class="slot-scroll scroll-smooth mb-4 flex gap-2.5 overflow-x-auto pb-1"></div>
       <p id="staff-selected-date-label" class="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-300"></p>
+
+      <!-- Emergency date blocking (button is shown to the owner only) -->
+      <div id="block-date-panel" class="hidden mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-bone-border dark:border-line bg-bone dark:bg-panel px-4 py-3">
+        <p id="block-date-status" class="text-sm font-semibold text-slate-700 dark:text-slate-300"></p>
+        <button id="block-date-btn" type="button" class="hidden rounded-xl px-4 py-2 text-xs font-semibold text-white disabled:opacity-50 transition"></button>
+        <p id="block-date-msg" class="hidden w-full text-xs font-semibold text-red-500" role="status" aria-live="polite"></p>
+      </div>
+
       <div id="staff-bookings" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 pb-10"></div>
     </section>
 
@@ -1235,6 +1243,20 @@
         <div class="flex gap-2">
           <button id="cancel-confirm-no" type="button" class="flex-1 rounded-xl bg-slate-100 dark:bg-line py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200">Keep booking</button>
           <button id="cancel-confirm-yes" type="button" class="flex-1 rounded-xl bg-red-500 py-2.5 text-sm font-semibold text-white hover:bg-red-400 disabled:opacity-50">Yes, cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Block / unblock date confirmation (owner) -->
+    <div id="block-modal" class="hidden fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/60 dark:bg-black/60 px-4 backdrop-blur-sm">
+      <div class="w-full max-w-md rounded-2xl bg-bone dark:bg-panel p-5 md:p-6 shadow-2xl fade-in border border-bone-border dark:border-line">
+        <h3 id="block-modal-title" class="mb-1 text-lg font-bold text-slate-900 dark:text-white"></h3>
+        <p id="block-modal-date" class="mb-2 text-xs font-bold text-amber-500"></p>
+        <p id="block-modal-text" class="mb-2 text-sm text-slate-600 dark:text-slate-300"></p>
+        <p id="block-modal-warning" class="hidden mb-2 text-sm font-semibold text-red-500"></p>
+        <div class="mt-4 flex gap-2">
+          <button id="block-modal-no" type="button" class="flex-1 rounded-xl bg-slate-100 dark:bg-line py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200">Cancel</button>
+          <button id="block-modal-yes" type="button" class="flex-1 rounded-xl py-2.5 text-sm font-semibold text-white disabled:opacity-50"></button>
         </div>
       </div>
     </div>
@@ -1336,7 +1358,7 @@
   <script type="module">
    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
    import {
-    getFirestore, collection, doc, getDoc, getDocs, setDoc, query, where,
+    getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, query, where,
     onSnapshot, runTransaction, updateDoc, serverTimestamp, Timestamp, connectFirestoreEmulator
   } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
    import {
@@ -1358,6 +1380,12 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
+
+// Local testing: pages opened from this computer use the Firebase emulators, not the live project
+if (["localhost", "127.0.0.1"].includes(location.hostname)) {
+  connectFirestoreEmulator(db, "127.0.0.1", 8080);
+  connectAuthEmulator(auth, "http://127.0.0.1:9099");
+}
 
     // Register PWA Service Worker
     if ("serviceWorker" in navigator) {
@@ -1508,6 +1536,12 @@ const auth = getAuth(app);
     let unsubHome = null;
     let unsubStaff = null;
 
+    // Emergency blocked dates ("yyyy-mm-dd") and owner flag
+    let blockedDates = new Set();
+    let isOwner = false;
+    // Who may block dates (lowercase employee IDs). Keep the same list in isOwner() in firestore.rules.
+    const OWNER_IDS = ["ab01"];
+
     // Retry idempotency state
     let activeAttemptKey = null;
     let cachedSuccessRef = null;
@@ -1603,6 +1637,21 @@ const auth = getAuth(app);
       });
     }
 
+    // Live list of blocked dates, shared by the customer and staff views
+    function subscribeBlockedDates() {
+      onSnapshot(collection(db, "blockedDates"), (snapshot) => {
+        blockedDates = new Set(snapshot.docs.map((d) => d.id));
+        renderDates();
+        renderSlots();
+        if (currentEmployee) {
+          renderStaffDates();
+          renderBlockPanel();
+        }
+      }, (err) => {
+        console.error("Blocked dates listener error:", err);
+      });
+    }
+
     // HOME SCREEN RENDERING
     function renderDates() {
       dateRow.innerHTML = "";
@@ -1610,10 +1659,11 @@ const auth = getAuth(app);
         const btn = document.createElement("button");
         btn.type = "button";
         const isSelected = index === selectedDateIndex;
+        const unavailable = item.closed || blockedDates.has(item.key);
 
         btn.className = [
           "min-w-[4.75rem] md:min-w-[5.75rem] shrink-0 rounded-2xl border px-3 py-3 md:py-3.5 text-center shadow-sm transition",
-          item.closed
+          unavailable
             ? isSelected
               ? "cursor-not-allowed border-slate-300 bg-slate-200 text-slate-500 dark:border-slate-500 dark:bg-zinc-900 dark:text-slate-400 ring-2 ring-slate-400 dark:ring-slate-500"
               : "cursor-not-allowed border-bone-border bg-bone-muted text-slate-400 dark:border-line dark:bg-zinc-900/70 dark:text-slate-500"
@@ -1625,7 +1675,7 @@ const auth = getAuth(app);
         btn.innerHTML = `
           <div class="text-[10px] md:text-[11px] font-semibold uppercase">${weekdayShort(item.date)}</div>
           <div class="text-lg md:text-xl font-extrabold leading-tight my-0.5">${item.date.getDate()}</div>
-          <div class="text-[10px] md:text-[11px] ${item.closed ? "font-semibold" : ""}">${item.closed ? "Closed" : item.date.toLocaleDateString("en-GB", { month: "short" })}</div>
+          <div class="text-[10px] md:text-[11px] ${unavailable ? "font-semibold" : ""}">${unavailable ? "Closed" : item.date.toLocaleDateString("en-GB", { month: "short" })}</div>
         `;
 
         btn.addEventListener("click", () => {
@@ -1644,7 +1694,9 @@ const auth = getAuth(app);
       selectedDateLabel.textContent = longDate(item.date);
       slotList.innerHTML = "";
 
-      if (item.closed) {
+      const isBlocked = blockedDates.has(item.key);
+      if (item.closed || isBlocked) {
+        document.getElementById("closed-banner-title").textContent = isBlocked ? "Unavailable on this date" : "Closed on Fridays";
         closedBanner.classList.remove("hidden");
         closedBanner.classList.add("flex");
         slotList.classList.add("hidden");
@@ -1847,6 +1899,13 @@ const auth = getAuth(app);
         return;
       }
 
+      const blockedMessage = "Sorry, the workshop is not taking bookings on this date. Please choose another date.";
+      if (blockedDates.has(selectedSlot.dateItem.key)) {
+        bookingErrorBanner.textContent = blockedMessage;
+        bookingErrorBanner.classList.remove("hidden");
+        return;
+      }
+
       const formData = new FormData(bookingForm);
       const docId = `${selectedSlot.dateItem.key}_${selectedSlot.slot.id24}`;
       const bookingRefDoc = doc(db, "bookings", docId);
@@ -1869,6 +1928,9 @@ const auth = getAuth(app);
             }
             throw new Error("SLOT_TAKEN");
           }
+
+          const blockedSnap = await transaction.get(doc(db, "blockedDates", selectedSlot.dateItem.key));
+          if (blockedSnap.exists()) throw new Error("DATE_BLOCKED");
 
           createdNow = true;
           transaction.set(bookingRefDoc, {
@@ -1917,7 +1979,9 @@ const auth = getAuth(app);
         successWrap.classList.add("flex", "fade-in");
         window.scrollTo(0, 0);
       } catch (err) {
-        if (err.message === "SLOT_TAKEN" || err.code === "permission-denied") {
+        if (err.message === "DATE_BLOCKED") {
+          bookingErrorBanner.textContent = blockedMessage;
+        } else if (err.message === "SLOT_TAKEN" || err.code === "permission-denied") {
           bookingErrorBanner.textContent = "Sorry, this slot was just booked by another customer or is no longer valid. Please pick another time.";
         } else {
           bookingErrorBanner.textContent = "Network error while saving your booking. You can safely click Confirm again.";
@@ -1936,18 +2000,21 @@ const auth = getAuth(app);
         const btn = document.createElement("button");
         btn.type = "button";
         const isSelected = index === staffSelectedDateIndex;
+        const isBlocked = blockedDates.has(item.key);
 
         btn.className = [
           "min-w-[4.75rem] md:min-w-[5.75rem] shrink-0 rounded-2xl border px-3 py-3 text-center shadow-sm transition",
           isSelected
             ? "border-amber-500 bg-amber-500 text-[#211B0E] shadow-md ring-1 ring-amber-300/70"
-            : "border-beaver/30 bg-bone text-slate-700 hover:border-amber-400 hover:bg-amber-50/60 dark:border-line dark:bg-panel dark:text-slate-200 dark:hover:bg-line"
+            : isBlocked
+              ? "border-red-500 bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400"
+              : "border-beaver/30 bg-bone text-slate-700 hover:border-amber-400 hover:bg-amber-50/60 dark:border-line dark:bg-panel dark:text-slate-200 dark:hover:bg-line"
         ].join(" ");
 
         btn.innerHTML = `
           <div class="text-[10px] md:text-[11px] font-semibold uppercase">${weekdayShort(item.date)}</div>
           <div class="text-lg md:text-xl font-extrabold leading-tight my-0.5">${item.date.getDate()}</div>
-          <div class="text-[10px] md:text-[11px]">${item.date.toLocaleDateString("en-GB", { month: "short" })}</div>
+          <div class="text-[10px] md:text-[11px] ${isBlocked ? "font-bold" : ""}">${isBlocked ? "Blocked" : item.date.toLocaleDateString("en-GB", { month: "short" })}</div>
         `;
 
         btn.addEventListener("click", () => {
@@ -1964,6 +2031,7 @@ const auth = getAuth(app);
     function renderStaffBookings() {
       const selectedStaffDate = staffDates[staffSelectedDateIndex];
       staffSelectedDateLabel.textContent = longDate(selectedStaffDate.date);
+      renderBlockPanel();
 
       if (liveStaffBookings.length === 0) {
         staffBookingsEl.innerHTML = `<p class="text-sm text-slate-500 dark:text-slate-400 mt-4 text-center md:col-span-2 lg:col-span-3 xl:col-span-4">No bookings on this date.</p>`;
@@ -1987,6 +2055,81 @@ const auth = getAuth(app);
         staffBookingsEl.appendChild(article);
       });
     }
+
+    // EMERGENCY DATE BLOCKING (owner only; also enforced by firestore.rules)
+    const blockPanel = document.getElementById("block-date-panel");
+    const blockStatus = document.getElementById("block-date-status");
+    const blockBtn = document.getElementById("block-date-btn");
+    const blockMsg = document.getElementById("block-date-msg");
+    const blockModal = document.getElementById("block-modal");
+    const blockModalYes = document.getElementById("block-modal-yes");
+    let pendingBlock = null; // { dateKey, block }
+    let blockPanelDateKey = null;
+
+    function renderBlockPanel() {
+      const item = staffDates[staffSelectedDateIndex];
+      const isBlocked = blockedDates.has(item.key);
+      const canChange = isOwner && item.offset >= 0; // past dates cannot be changed
+
+      if (blockPanelDateKey !== item.key) blockMsg.classList.add("hidden");
+      blockPanelDateKey = item.key;
+
+      blockPanel.classList.toggle("hidden", !isBlocked && !isOwner);
+      blockStatus.textContent = isBlocked ? "This date is blocked. Customers cannot book it."
+        : item.offset < 0 ? "Past dates cannot be blocked. Select today or a later date."
+        : "This date is open for booking.";
+      blockBtn.classList.toggle("hidden", !canChange);
+      blockBtn.textContent = isBlocked ? "Unblock this date" : "Block this date";
+      blockBtn.classList.toggle("bg-red-500", !isBlocked);
+      blockBtn.classList.toggle("bg-jungle-600", isBlocked);
+    }
+
+    blockBtn.addEventListener("click", () => {
+      const item = staffDates[staffSelectedDateIndex];
+      const block = !blockedDates.has(item.key);
+      pendingBlock = { dateKey: item.key, block };
+      blockMsg.classList.add("hidden");
+
+      document.getElementById("block-modal-title").textContent = block ? "Block this date?" : "Unblock this date?";
+      document.getElementById("block-modal-date").textContent = longDate(item.date);
+      document.getElementById("block-modal-text").textContent = block
+        ? "Customers will not be able to book any slot on this date."
+        : "Customers will be able to book this date again.";
+      const warning = document.getElementById("block-modal-warning");
+      const count = liveStaffBookings.length;
+      warning.textContent = `Existing bookings on this date: ${count}. They are NOT cancelled automatically, so please cancel them or contact the customers.`;
+      warning.classList.toggle("hidden", !block || count === 0);
+      blockModalYes.textContent = block ? "Yes, block" : "Yes, unblock";
+      blockModalYes.classList.toggle("bg-red-500", block);
+      blockModalYes.classList.toggle("bg-jungle-600", !block);
+      blockModal.classList.remove("hidden");
+    });
+
+    document.getElementById("block-modal-no").addEventListener("click", () => {
+      blockModal.classList.add("hidden");
+      pendingBlock = null;
+    });
+
+    blockModalYes.addEventListener("click", async () => {
+      if (!isOwner || !pendingBlock) return;
+      const { dateKey, block } = pendingBlock;
+      blockModalYes.disabled = true;
+      try {
+        const ref = doc(db, "blockedDates", dateKey);
+        if (block) await setDoc(ref, { dateKey, blockedAt: serverTimestamp() });
+        else await deleteDoc(ref);
+      } catch (err) {
+        console.error("Block date failed:", err.code, err.message);
+        blockMsg.textContent = err.code === "permission-denied"
+          ? "You don't have permission to block dates."
+          : "Could not update this date. Check your connection and try again.";
+        blockMsg.classList.remove("hidden");
+      } finally {
+        blockModalYes.disabled = false;
+        blockModal.classList.add("hidden");
+        pendingBlock = null;
+      }
+    });
 
     function attendanceLabel(status) {
       if (status === "pending") return "Pending";
@@ -2158,6 +2301,7 @@ const auth = getAuth(app);
         }
 
         currentEmployee = { id: empId, ...empSnap.data() };
+        isOwner = OWNER_IDS.includes(empId);
         failedAttempts = 0;
         passcodeModal.classList.add("hidden");
         staffDates = buildStaffDates();
@@ -2166,6 +2310,13 @@ const auth = getAuth(app);
         renderStaffBookings();
         subscribeStaffDate(staffDates[staffSelectedDateIndex].key);
         showScreen("staff");
+        // Bring today into view (the row starts 30 days in the past)
+        const todayChip = staffDateRow.children[staffSelectedDateIndex];
+        staffDateRow.scrollBy({
+          left: todayChip.getBoundingClientRect().left - staffDateRow.getBoundingClientRect().left
+            - (staffDateRow.clientWidth - todayChip.offsetWidth) / 2,
+          behavior: "instant"
+        });
       } catch (err) {
         if (err.code === "auth/network-request-failed") {
           showLoginError("Network error. Check your connection and try again.");
@@ -2197,6 +2348,9 @@ const auth = getAuth(app);
     document.getElementById("staff-logout-btn").addEventListener("click", async () => {
       if (unsubStaff) unsubStaff();
       currentEmployee = null;
+      isOwner = false;
+      pendingBlock = null;
+      document.getElementById("block-modal").classList.add("hidden");
       openStaffBookingId = null;
       clearCancelUI();
       try { await signOut(auth); } catch (e) { console.error(e); }
@@ -2606,6 +2760,7 @@ const auth = getAuth(app);
       if (!dates[selectedDateIndex].closed) {
         subscribeHomeDate(dates[selectedDateIndex].key);
       }
+      subscribeBlockedDates();
       initWorkshopSettings().then(() => {
         dates = buildDates();
         staffDates = buildStaffDates();
@@ -2643,7 +2798,7 @@ const auth = getAuth(app);
     document.addEventListener('focusout', function (e) { check(e.target); });
   })();
   </script>
-  <script src="i18n.js?v=sprint3-translation-fix-20261220"></script>
+  <script src="i18n.js?v=block-date-20261230b"></script>
   <script type="module" src="/chat.js"></script>
   <script type="module" src="/chat.js"></script>
 </body>

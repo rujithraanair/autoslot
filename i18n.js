@@ -48,6 +48,22 @@
 
   // key = exact English text, value = [Malay, Mandarin]
   var T = {
+    "Past dates cannot be blocked. Select today or a later date.": ["Tarikh lepas tidak boleh disekat. Pilih hari ini atau tarikh selepasnya.", "过去的日期无法封锁。请选择今天或之后的日期。"],
+    "Unavailable on this date": ["Tidak tersedia pada tarikh ini", "当天暂停预约"],
+    "Sorry, the workshop is not taking bookings on this date. Please choose another date.": ["Maaf, bengkel tidak menerima tempahan pada tarikh ini. Sila pilih tarikh lain.", "抱歉，车间当天不接受预约，请选择其他日期。"],
+    "Blocked": ["Disekat", "已封锁"],
+    "This date is blocked. Customers cannot book it.": ["Tarikh ini disekat. Pelanggan tidak boleh menempahnya.", "此日期已封锁，客户无法预约。"],
+    "This date is open for booking.": ["Tarikh ini dibuka untuk tempahan.", "此日期开放预约。"],
+    "Block this date": ["Sekat tarikh ini", "封锁此日期"],
+    "Unblock this date": ["Buka semula tarikh ini", "解除封锁"],
+    "Block this date?": ["Sekat tarikh ini?", "封锁此日期？"],
+    "Unblock this date?": ["Buka semula tarikh ini?", "解除此日期的封锁？"],
+    "Customers will not be able to book any slot on this date.": ["Pelanggan tidak akan dapat menempah sebarang slot pada tarikh ini.", "客户将无法预约当天的任何时段。"],
+    "Customers will be able to book this date again.": ["Pelanggan akan dapat menempah tarikh ini semula.", "客户将可以重新预约此日期。"],
+    "Yes, block": ["Ya, sekat", "是，封锁"],
+    "Yes, unblock": ["Ya, buka", "是，解除"],
+    "You don't have permission to block dates.": ["Anda tidak mempunyai kebenaran untuk menyekat tarikh.", "您没有权限封锁日期。"],
+    "Could not update this date. Check your connection and try again.": ["Tidak dapat mengemas kini tarikh ini. Semak sambungan anda dan cuba lagi.", "无法更新此日期。请检查网络连接后重试。"],
     "Staff Live View": ["Paparan Langsung Staf", "员工实时视图"],
     "Calendar": ["Kalendar", "日历"],
     "Password": ["Kata laluan", "密码"],
@@ -249,6 +265,8 @@
   };
   // Messages with variable parts
   var PATTERNS = [
+    [/^Existing bookings on this date: (\d+)\. They are NOT cancelled automatically.*$/,
+      ["Tempahan sedia ada pada tarikh ini: $1. Ia TIDAK dibatalkan secara automatik, jadi sila batalkan atau hubungi pelanggan.", "当天现有预约：$1。系统不会自动取消，请手动取消或联系客户。"]],
     [/^Sending your confirmation to (.+?)\u2026 please wait a moment and keep this page open\.$/,
       ["Menghantar pengesahan ke $1\u2026 sila tunggu dan biarkan halaman ini terbuka.", "正在发送确认邮件至 $1\u2026 请稍候并保持此页面开启。"]],
     [/^Confirmation sent to (.+?)\. Please check your inbox \(and spam folder\)\.$/,

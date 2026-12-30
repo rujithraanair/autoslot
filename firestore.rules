@@ -13,6 +13,13 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/employees/$(empId())).data.active == true;
     }
 
+    // ---- Owner check: who may block dates. Keep this list the same as OWNER_IDS in indexCopy.html ----
+    function isOwner() {
+      return isStaff()
+        && request.auth.token.email.lower().matches('.*@staff[.]autoslot[.]app')
+        && empId() in ['ab01'];
+    }
+
     // ---- US06: customer cancel checks ----
     // A customer cancel writes a log record in cancelledBookings AND deletes the booking in one transaction.
     function isCustomerCancelRecord(recordId) {
@@ -43,6 +50,18 @@ service cloud.firestore {
       allow list, create, update, delete: if false;
     }
 
+    // ---- Emergency blocked dates: anyone can read, only the owner can change ----
+    match /blockedDates/{dateKey} {
+      allow read: if true;
+      allow create: if isOwner()
+        && dateKey.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.keys().hasOnly(["dateKey", "blockedAt"])
+        && request.resource.data.dateKey == dateKey
+        && request.resource.data.blockedAt == request.time;
+      allow delete: if isOwner();
+      allow update: if false;
+    }
+
     // ---- NEW: log of cancelled bookings (who cancelled, when) ----
     match /cancelledBookings/{recordId} {
       allow read: if isStaff();
@@ -70,6 +89,8 @@ service cloud.firestore {
         && request.resource.data.slotTimestamp > request.time
         // 4. Enforce status == "Booked" and required fields
         && request.resource.data.status == "Booked"
+        // Reject dates the owner has blocked
+        && !exists(/databases/$(database)/documents/blockedDates/$(request.resource.data.dateKey))
         && request.resource.data.keys().hasAll([
           "bookingRef", "idempotencyKey", "status", "dateKey",
           "slotId24", "time", "end", "slotTimestamp",
