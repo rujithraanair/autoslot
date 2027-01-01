@@ -154,7 +154,7 @@
           <span id="theme-icon-light">☀️</span>
           <span id="theme-icon-dark" class="hidden">🌙</span>
         </button>
-        <a href="indexCopy.html" class="back-btn rounded-xl px-3.5 py-2 text-xs font-semibold transition inline-flex items-center">
+        <a href="/?view=staff" class="back-btn rounded-xl px-3.5 py-2 text-xs font-semibold transition inline-flex items-center">
           ← Back to Staff Calendar
         </a>
       </div>
@@ -254,7 +254,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
-    import { getFirestore, collection, query, where, getDocs, connectFirestoreEmulator } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+    import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyC_BCHU4hNnEBnDA3A2dE1UqxDVWPbJKPQ",
@@ -268,8 +268,6 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    // Local testing: pages opened from this computer use the Firebase emulators, not the live project
-    if (["localhost", "127.0.0.1"].includes(location.hostname)) connectFirestoreEmulator(db, "127.0.0.1", 8080);
 
     // Theme toggle
     const themeBtn = document.getElementById("theme-toggle");

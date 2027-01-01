@@ -1,5 +1,5 @@
-const CACHE_NAME = "autoslot-shell-v8";
-const SHELL_ASSETS = ["/indexCopy.html", "/manifest.json", "/i18n.js", "/isz-logo.png", "/isz-workshop.webp", "/icon-192.png", "/icon-512.png"];
+const CACHE_NAME = "autoslot-shell-v9";
+const SHELL_ASSETS = ["/manifest.json", "/i18n.js", "/isz-logo.png", "/isz-workshop.webp", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -31,10 +31,10 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Network-first for HTML pages so VS Code edits apply immediately
+  // Bypass the browser HTTP cache for HTML so edits are not hidden by stale responses.
   if (event.request.mode === "navigate" || url.endsWith(".html")) {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: "no-store" })
         .then((res) => {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));

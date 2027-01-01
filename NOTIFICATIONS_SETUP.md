@@ -36,6 +36,16 @@ No Firebase Cloud Functions, no Blaze plan, no credit card.
 
 Until step 6 is done, nothing breaks: the page just logs "Email notices are not configured yet".
 
+## Owner-only date blocking
+
+The owner signs in through **Staff Page** with their existing employee ID and password. To enable the **Block** / **Unblock** controls for that account, set `role: "owner"` on its `employees/{employeeId}` Firestore document (keep `active: true`). Other active staff can still use the staff calendar but cannot change blocked dates. Deploy the updated Firestore rules together with the page:
+
+```bash
+firebase deploy --only firestore:rules,hosting
+```
+
+Blocking a date disables new bookings, cancels existing appointments, and sends the existing cancellation email to customers who supplied an email address. EmailJS must be configured for those notices to send.
+
 ## Testing
 * Make a booking with your own email → the confirmation screen shows "Sending your confirmation… please wait", which turns into "Confirmation sent" (or a "couldn't send" note) and the email arrives within seconds.
 * Cancel it from **Cancel my booking** → cancellation email. Also try cancelling from the staff page.
