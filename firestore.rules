@@ -12,12 +12,20 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/employees/$(empId()))
         && get(/databases/$(database)/documents/employees/$(empId())).data.active == true;
     }
-
-    // ---- Owner check: who may block dates. Keep this list the same as OWNER_IDS in indexCopy.html ----
     function isOwner() {
       return isStaff()
-        && request.auth.token.email.lower().matches('.*@staff[.]autoslot[.]app')
-        && empId() in ['ab01'];
+        && get(/databases/$(database)/documents/employees/$(empId())).data.role == "owner";
+    }
+    function validBlockedDates(data) {
+      return !("blockedDates" in data)
+        || (data.blockedDates is list && data.blockedDates.size() <= 366);
+    }
+    function isBlockedDate(dateKey) {
+      let settingsPath = /databases/$(database)/documents/settings/workshop;
+      return exists(settingsPath)
+        && "blockedDates" in get(settingsPath).data
+        && get(settingsPath).data.blockedDates is list
+        && dateKey in get(settingsPath).data.blockedDates;
     }
 
     // ---- US06: customer cancel checks ----
@@ -50,18 +58,6 @@ service cloud.firestore {
       allow list, create, update, delete: if false;
     }
 
-    // ---- Emergency blocked dates: anyone can read, only the owner can change ----
-    match /blockedDates/{dateKey} {
-      allow read: if true;
-      allow create: if isOwner()
-        && dateKey.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
-        && request.resource.data.keys().hasOnly(["dateKey", "blockedAt"])
-        && request.resource.data.dateKey == dateKey
-        && request.resource.data.blockedAt == request.time;
-      allow delete: if isOwner();
-      allow update: if false;
-    }
-
     // ---- NEW: log of cancelled bookings (who cancelled, when) ----
     match /cancelledBookings/{recordId} {
       allow read: if isStaff();
@@ -73,7 +69,12 @@ service cloud.firestore {
     // ---- OLD RULES (unchanged, except the delete line below) ----
     match /settings/workshop {
       allow read: if true;
-      allow create, update: if isStaff();
+      allow create: if isStaff()
+        && validBlockedDates(request.resource.data)
+        && (!("blockedDates" in request.resource.data) || isOwner());
+      allow update: if isStaff()
+        && validBlockedDates(request.resource.data)
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(["blockedDates"]) || isOwner());
     }
 
     match /bookings/{slotDocId} {
@@ -87,10 +88,10 @@ service cloud.firestore {
         // 3. Reject slots in the past
         && request.resource.data.slotTimestamp is timestamp
         && request.resource.data.slotTimestamp > request.time
+        // 3a. Reject dates blocked by the owner
+        && !isBlockedDate(request.resource.data.dateKey)
         // 4. Enforce status == "Booked" and required fields
         && request.resource.data.status == "Booked"
-        // Reject dates the owner has blocked
-        && !exists(/databases/$(database)/documents/blockedDates/$(request.resource.data.dateKey))
         && request.resource.data.keys().hasAll([
           "bookingRef", "idempotencyKey", "status", "dateKey",
           "slotId24", "time", "end", "slotTimestamp",

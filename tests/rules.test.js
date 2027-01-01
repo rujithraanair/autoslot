@@ -12,6 +12,27 @@ const testEnv = await initializeTestEnvironment({
 });
 
 const db = testEnv.unauthenticatedContext().firestore();
+const ownerDb = testEnv.authenticatedContext("owner-auth", {
+  email: "owner@staff.autoslot.app"
+}).firestore();
+const staffDb = testEnv.authenticatedContext("staff-auth", {
+  email: "worker@staff.autoslot.app"
+}).firestore();
+
+const blockedDate = new Date();
+blockedDate.setDate(blockedDate.getDate() + 2);
+const blockedDateKey = [
+  blockedDate.getFullYear(),
+  String(blockedDate.getMonth() + 1).padStart(2, "0"),
+  String(blockedDate.getDate()).padStart(2, "0")
+].join("-");
+
+await testEnv.withSecurityRulesDisabled(async (context) => {
+  const adminDb = context.firestore();
+  await setDoc(doc(adminDb, "employees", "owner"), { active: true, role: "owner" });
+  await setDoc(doc(adminDb, "employees", "worker"), { active: true });
+  await setDoc(doc(adminDb, "settings", "workshop"), { blockedDates: [blockedDateKey] });
+});
 
 const futureTime = Timestamp.fromDate(new Date(Date.now() + 24 * 60 * 60 * 1000));
 const pastTime = Timestamp.fromDate(new Date(Date.now() - 60 * 60 * 1000));
@@ -69,5 +90,22 @@ await assertFails(setDoc(doc(db, "bookings", "2026-11-23_10-30"), {
   ...validPayload, dateKey: "2026-11-23", idempotencyKey: "uuid-5", bookingRef: "#AS-5003", email: "a@" + "b".repeat(260) + ".com"
 }));
 console.log("PASS: Invalid email rejected.");
+
+// Test 6: New bookings cannot be created on an owner-blocked date
+await assertFails(setDoc(doc(db, "bookings", `${blockedDateKey}_10-30`), {
+  ...validPayload,
+  dateKey: blockedDateKey,
+  slotTimestamp: Timestamp.fromDate(new Date(Date.now() + 48 * 60 * 60 * 1000))
+}));
+console.log("PASS: Booking on a blocked date rejected.");
+
+// Test 7: Only an owner can change blocked dates
+await assertSucceeds(setDoc(doc(ownerDb, "settings", "workshop"), {
+  blockedDates: [blockedDateKey, "2099-12-31"]
+}, { merge: true }));
+await assertFails(setDoc(doc(staffDb, "settings", "workshop"), {
+  blockedDates: []
+}, { merge: true }));
+console.log("PASS: Owner-only blocked-date setting enforced.");
 
 await testEnv.cleanup();

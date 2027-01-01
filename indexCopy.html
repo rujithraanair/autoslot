@@ -14,6 +14,11 @@
       }
     } catch (e) {}
   </script>
+  <script>
+    if (new URLSearchParams(location.search).get("view") === "staff") {
+      document.documentElement.classList.add("staff-session-restoring");
+    }
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -91,10 +96,24 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    html.staff-session-restoring #screen-home {
+      display: none !important;
+    }
+    html.staff-session-restoring #staff-session-loading {
+      display: flex;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+    }
+
     :root {
       --bg-canvas: #DEDACF;
-      --bg-overlay: rgba(222, 218, 207, 0.4);
-      --bg-image: url("./light-mode-background.png?v=3");
+      --bg-overlay: #DEDACF;
+      --bg-image: none;
       --surface-card: #838236;
       --surface-subtle: #DEDACF;
       --surface-input: #DEDACF;
@@ -504,8 +523,8 @@
       color: #13140E;
     }
     :root:not(.dark) #cancel-ref-input::placeholder {
-      color: #55553D;
-      opacity: 0.65;
+      color: #3F463D;
+      opacity: 1;
     }
     :root:not(.dark) #cancel-ref-input:focus {
       border-color: #D19E2C;
@@ -516,6 +535,39 @@
       border-color: #D19E2C;
       background-color: #D19E2C;
       color: #13140E;
+    }
+
+    /* Keep muted and accent text readable over the light background image */
+    :root:not(.dark) :is(.text-slate-400, .text-slate-500, .text-slate-600, .text-olive) {
+      color: #17211A;
+    }
+    :root:not(.dark) :is(.text-amber-400, .text-amber-500, .text-amber-600) {
+      color: #5D3700;
+    }
+    :root:not(.dark) :is(.text-red-500, .text-red-600) {
+      color: #8A1717;
+    }
+    :root:not(.dark) input::placeholder,
+    :root:not(.dark) textarea::placeholder {
+      color: #272D27;
+      opacity: 1;
+    }
+    :root:not(.dark) #date-row > button:not(.bg-amber-500),
+    :root:not(.dark) #staff-date-row > button:not(.bg-amber-500):not(.bg-red-50):not(.bg-red-500) {
+      border-color: #354137;
+      background-color: #FFFEF8;
+      color: #111A14;
+    }
+    :root:not(.dark) #date-row > button:not(.bg-amber-500) *,
+    :root:not(.dark) #staff-date-row > button:not(.bg-amber-500):not(.bg-red-50):not(.bg-red-500) * {
+      color: #111A14;
+    }
+    :root:not(.dark) #date-row > button > div:first-child,
+    :root:not(.dark) #date-row > button > div:last-child,
+    :root:not(.dark) #staff-date-row > button > div:first-child,
+    :root:not(.dark) #staff-date-row > button > div:last-child {
+      font-size: 0.75rem;
+      font-weight: 700;
     }
 
     /* Footer stays jungle green with white text */
@@ -732,6 +784,10 @@
 </head>
 <body class="font-sans text-slate-900 dark:text-slate-100 bg-paper dark:bg-ink antialiased transition-colors duration-300">
 
+  <div id="staff-session-loading" class="hidden" role="status" aria-live="polite">
+    <p class="text-sm font-semibold">Restoring staff session…</p>
+  </div>
+
   <div id="app-shell" class="min-h-screen w-full bg-paper dark:bg-ink relative transition-colors duration-300 overflow-x-hidden">
 
     <!-- Screen 1: Home -->
@@ -801,7 +857,7 @@
 
       <div id="closed-banner" class="mb-4 hidden flex-1 flex-col items-center justify-center rounded-2xl border border-bone-border bg-bone-muted dark:border-line dark:bg-panel px-4 py-12 text-center transition-colors duration-300">
         <p id="closed-banner-title" class="text-base md:text-lg font-bold text-slate-800 dark:text-slate-200">Closed on Fridays</p>
-        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">The workshop is not taking bookings this day. Please choose another date.</p>
+        <p id="closed-banner-description" class="mt-1 text-sm text-slate-600 dark:text-slate-400">The workshop is not taking bookings this day. Please choose another date.</p>
       </div>
 
       <div id="slot-list" class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 flex-1 content-stretch"></div>
@@ -1031,7 +1087,7 @@
     <!-- US06 : Customer cancels own booking (booking number + phone number) -->
     <section id="screen-cust-cancel" class="hidden min-h-screen w-full flex-col px-5 sm:px-8 lg:px-14 xl:px-20 pb-8 pt-6 md:pt-8">
       <div class="w-full max-w-xl mx-auto">
-        <button id="back-home-from-cancel" type="button" class="mb-4 self-start text-sm font-medium text-amber-500 dark:text-amber-400">← Back</button>
+        <button id="back-home-from-cancel" type="button" class="mb-4 inline-flex items-center rounded-lg border border-bone-border bg-bone-muted px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-accent hover:bg-accent hover:text-[#211B0E] dark:border-line dark:bg-panel dark:text-slate-200 dark:hover:border-accent dark:hover:bg-accent dark:hover:text-[#211B0E]">← Back</button>
         <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Cancel my booking</h2>
         <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Enter your booking number and the phone number you booked with. Bookings can be cancelled up to 2 hours before the slot.</p>
 
@@ -1161,15 +1217,13 @@
         </div>
       </div>
       <div id="staff-date-row" class="slot-scroll scroll-smooth mb-4 flex gap-2.5 overflow-x-auto pb-1"></div>
-      <p id="staff-selected-date-label" class="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-300"></p>
-
-      <!-- Emergency date blocking (button is shown to the owner only) -->
-      <div id="block-date-panel" class="hidden mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-bone-border dark:border-line bg-bone dark:bg-panel px-4 py-3">
-        <p id="block-date-status" class="text-sm font-semibold text-slate-700 dark:text-slate-300"></p>
-        <button id="block-date-btn" type="button" class="hidden rounded-xl px-4 py-2 text-xs font-semibold text-white disabled:opacity-50 transition"></button>
-        <p id="block-date-msg" class="hidden w-full text-xs font-semibold text-red-500" role="status" aria-live="polite"></p>
+      <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-2">
+          <button id="staff-block-date-btn" type="button" class="hidden rounded-xl border border-red-500/50 px-4 py-2 text-sm font-bold text-red-600 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-red-400">Block</button>
+          <p id="staff-block-date-status" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></p>
+        </div>
+        <p id="staff-selected-date-label" class="text-sm font-semibold text-slate-700 dark:text-slate-300"></p>
       </div>
-
       <div id="staff-bookings" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 pb-10"></div>
     </section>
 
@@ -1243,20 +1297,6 @@
         <div class="flex gap-2">
           <button id="cancel-confirm-no" type="button" class="flex-1 rounded-xl bg-slate-100 dark:bg-line py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200">Keep booking</button>
           <button id="cancel-confirm-yes" type="button" class="flex-1 rounded-xl bg-red-500 py-2.5 text-sm font-semibold text-white hover:bg-red-400 disabled:opacity-50">Yes, cancel</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Block / unblock date confirmation (owner) -->
-    <div id="block-modal" class="hidden fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/60 dark:bg-black/60 px-4 backdrop-blur-sm">
-      <div class="w-full max-w-md rounded-2xl bg-bone dark:bg-panel p-5 md:p-6 shadow-2xl fade-in border border-bone-border dark:border-line">
-        <h3 id="block-modal-title" class="mb-1 text-lg font-bold text-slate-900 dark:text-white"></h3>
-        <p id="block-modal-date" class="mb-2 text-xs font-bold text-amber-500"></p>
-        <p id="block-modal-text" class="mb-2 text-sm text-slate-600 dark:text-slate-300"></p>
-        <p id="block-modal-warning" class="hidden mb-2 text-sm font-semibold text-red-500"></p>
-        <div class="mt-4 flex gap-2">
-          <button id="block-modal-no" type="button" class="flex-1 rounded-xl bg-slate-100 dark:bg-line py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200">Cancel</button>
-          <button id="block-modal-yes" type="button" class="flex-1 rounded-xl py-2.5 text-sm font-semibold text-white disabled:opacity-50"></button>
         </div>
       </div>
     </div>
@@ -1358,12 +1398,12 @@
   <script type="module">
    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
    import {
-    getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, query, where,
-    onSnapshot, runTransaction, updateDoc, serverTimestamp, Timestamp, connectFirestoreEmulator
+    getFirestore, collection, doc, getDoc, getDocs, setDoc, query, where,
+    onSnapshot, runTransaction, updateDoc, writeBatch, serverTimestamp, Timestamp, connectFirestoreEmulator
   } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
    import {
     getAuth, setPersistence, browserSessionPersistence, signInWithEmailAndPassword,
-    signOut, EmailAuthProvider, reauthenticateWithCredential, updatePassword,
+    onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential, updatePassword,
     connectAuthEmulator
   } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
 
@@ -1380,12 +1420,6 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
-
-// Local testing: pages opened from this computer use the Firebase emulators, not the live project
-if (["localhost", "127.0.0.1"].includes(location.hostname)) {
-  connectFirestoreEmulator(db, "127.0.0.1", 8080);
-  connectAuthEmulator(auth, "http://127.0.0.1:9099");
-}
 
     // Register PWA Service Worker
     if ("serviceWorker" in navigator) {
@@ -1440,7 +1474,9 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
         const settingsRef = doc(db, "settings", "workshop");
         const snap = await getDoc(settingsRef);
         if (snap.exists()) {
-          workshopSettings = { ...DEFAULT_SETTINGS, ...snap.data() };
+          const settings = snap.data();
+          workshopSettings = { ...DEFAULT_SETTINGS, ...settings };
+          blockedDates = new Set(Array.isArray(settings.blockedDates) ? settings.blockedDates : []);
           SLOT_TIMES = generateSlotTimes(workshopSettings);
         } else {
           await setDoc(settingsRef, DEFAULT_SETTINGS);
@@ -1488,6 +1524,8 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
     const dateRow = document.getElementById("date-row");
     const slotList = document.getElementById("slot-list");
     const closedBanner = document.getElementById("closed-banner");
+    const closedBannerTitle = document.getElementById("closed-banner-title");
+    const closedBannerDescription = document.getElementById("closed-banner-description");
     const selectedDateLabel = document.getElementById("selected-date-label");
 
     document.getElementById("date-prev-btn").addEventListener("click", () => {
@@ -1508,6 +1546,8 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
     const staffDateRow = document.getElementById("staff-date-row");
     const staffBookingsEl = document.getElementById("staff-bookings");
     const staffSelectedDateLabel = document.getElementById("staff-selected-date-label");
+    const staffBlockDateButton = document.getElementById("staff-block-date-btn");
+    const staffBlockDateStatus = document.getElementById("staff-block-date-status");
     const staffModal = document.getElementById("staff-modal");
 
     document.getElementById("staff-date-prev").addEventListener("click", () => {
@@ -1529,18 +1569,13 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
     let staffSelectedDateIndex = 0;
     let selectedSlot = null;
     let openStaffBookingId = null;
+    let blockedDates = new Set();
 
     // Live Firestore state for active view
     let liveHomeBookings = [];
     let liveStaffBookings = [];
     let unsubHome = null;
     let unsubStaff = null;
-
-    // Emergency blocked dates ("yyyy-mm-dd") and owner flag
-    let blockedDates = new Set();
-    let isOwner = false;
-    // Who may block dates (lowercase employee IDs). Keep the same list in isOwner() in firestore.rules.
-    const OWNER_IDS = ["ab01"];
 
     // Retry idempotency state
     let activeAttemptKey = null;
@@ -1560,6 +1595,7 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
           date: d,
           key: `${yyyy}-${mm}-${dd}`,
           closed: workshopSettings.closedDays.includes(d.getDay()),
+          blocked: blockedDates.has(`${yyyy}-${mm}-${dd}`),
           offset: i
         });
       }
@@ -1580,6 +1616,7 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
           date: d,
           key: `${yyyy}-${mm}-${dd}`,
           closed: workshopSettings.closedDays.includes(d.getDay()),
+          blocked: blockedDates.has(`${yyyy}-${mm}-${dd}`),
           offset
         });
       }
@@ -1587,7 +1624,7 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
     }
 
     function firstOpenIndex() {
-      const idx = dates.findIndex((d) => !d.closed);
+      const idx = dates.findIndex((d) => !d.closed && !d.blocked);
       return idx === -1 ? 0 : idx;
     }
 
@@ -1603,6 +1640,7 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
     }
 
     function showScreen(name) {
+      document.documentElement.classList.remove("staff-session-restoring");
       Object.values(screens).forEach((el) => {
         el.classList.add("hidden");
         el.classList.remove("flex");
@@ -1637,21 +1675,6 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
       });
     }
 
-    // Live list of blocked dates, shared by the customer and staff views
-    function subscribeBlockedDates() {
-      onSnapshot(collection(db, "blockedDates"), (snapshot) => {
-        blockedDates = new Set(snapshot.docs.map((d) => d.id));
-        renderDates();
-        renderSlots();
-        if (currentEmployee) {
-          renderStaffDates();
-          renderBlockPanel();
-        }
-      }, (err) => {
-        console.error("Blocked dates listener error:", err);
-      });
-    }
-
     // HOME SCREEN RENDERING
     function renderDates() {
       dateRow.innerHTML = "";
@@ -1659,11 +1682,10 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
         const btn = document.createElement("button");
         btn.type = "button";
         const isSelected = index === selectedDateIndex;
-        const unavailable = item.closed || blockedDates.has(item.key);
 
         btn.className = [
           "min-w-[4.75rem] md:min-w-[5.75rem] shrink-0 rounded-2xl border px-3 py-3 md:py-3.5 text-center shadow-sm transition",
-          unavailable
+          item.closed || item.blocked
             ? isSelected
               ? "cursor-not-allowed border-slate-300 bg-slate-200 text-slate-500 dark:border-slate-500 dark:bg-zinc-900 dark:text-slate-400 ring-2 ring-slate-400 dark:ring-slate-500"
               : "cursor-not-allowed border-bone-border bg-bone-muted text-slate-400 dark:border-line dark:bg-zinc-900/70 dark:text-slate-500"
@@ -1675,7 +1697,7 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
         btn.innerHTML = `
           <div class="text-[10px] md:text-[11px] font-semibold uppercase">${weekdayShort(item.date)}</div>
           <div class="text-lg md:text-xl font-extrabold leading-tight my-0.5">${item.date.getDate()}</div>
-          <div class="text-[10px] md:text-[11px] ${unavailable ? "font-semibold" : ""}">${unavailable ? "Closed" : item.date.toLocaleDateString("en-GB", { month: "short" })}</div>
+          <div class="text-[10px] md:text-[11px] ${item.closed || item.blocked ? "font-semibold" : ""}">${item.blocked ? "Blocked" : item.closed ? "Closed" : item.date.toLocaleDateString("en-GB", { month: "short" })}</div>
         `;
 
         btn.addEventListener("click", () => {
@@ -1683,7 +1705,12 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
           renderDates();
           liveHomeBookings = [];
           renderSlots();
-          if (!item.closed) subscribeHomeDate(item.key);
+          if (!item.closed && !item.blocked) {
+            subscribeHomeDate(item.key);
+          } else {
+            if (unsubHome) unsubHome();
+            unsubHome = null;
+          }
         });
         dateRow.appendChild(btn);
       });
@@ -1694,9 +1721,11 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
       selectedDateLabel.textContent = longDate(item.date);
       slotList.innerHTML = "";
 
-      const isBlocked = blockedDates.has(item.key);
-      if (item.closed || isBlocked) {
-        document.getElementById("closed-banner-title").textContent = isBlocked ? "Unavailable on this date" : "Closed on Fridays";
+      if (item.closed || item.blocked) {
+        closedBannerTitle.textContent = item.blocked ? "Date blocked" : "Closed on Fridays";
+        closedBannerDescription.textContent = item.blocked
+          ? "The workshop is unavailable on this date. Please choose another date."
+          : "The workshop is not taking bookings this day. Please choose another date.";
         closedBanner.classList.remove("hidden");
         closedBanner.classList.add("flex");
         slotList.classList.add("hidden");
@@ -1750,7 +1779,48 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
       });
     }
 
+    function refreshCalendarsFromSettings(settings) {
+      const selectedHomeKey = dates[selectedDateIndex]?.key;
+      const selectedStaffKey = staffDates[staffSelectedDateIndex]?.key;
+      workshopSettings = { ...DEFAULT_SETTINGS, ...settings };
+      blockedDates = new Set(Array.isArray(settings.blockedDates) ? settings.blockedDates : []);
+      SLOT_TIMES = generateSlotTimes(workshopSettings);
+      dates = buildDates();
+      staffDates = buildStaffDates();
+      const homeIndex = dates.findIndex((item) => item.key === selectedHomeKey);
+      selectedDateIndex = homeIndex === -1 ? firstOpenIndex() : homeIndex;
+      const staffIndex = staffDates.findIndex((item) => item.key === selectedStaffKey);
+      staffSelectedDateIndex = staffIndex === -1
+        ? staffDates.findIndex((item) => item.offset === 0)
+        : staffIndex;
+
+      renderDates();
+      renderSlots();
+      if (currentEmployee) {
+        renderStaffDates();
+        renderStaffBookings();
+      }
+
+      const homeDate = dates[selectedDateIndex];
+      if (homeDate.closed || homeDate.blocked) {
+        if (unsubHome) unsubHome();
+        unsubHome = null;
+        liveHomeBookings = [];
+      } else if (!unsubHome && (screens.home.classList.contains("flex") || screens.booking.classList.contains("flex"))) {
+        subscribeHomeDate(homeDate.key);
+      }
+    }
+
+    function subscribeWorkshopSettings() {
+      return onSnapshot(doc(db, "settings", "workshop"), (snapshot) => {
+        if (snapshot.exists()) refreshCalendarsFromSettings(snapshot.data());
+      }, (err) => {
+        console.error("Workshop settings listener error:", err);
+      });
+    }
+
     function openBooking(dateItem, slot) {
+      if (dateItem.closed || dateItem.blocked || blockedDates.has(dateItem.key)) return;
       selectedSlot = { dateItem, slot };
       activeAttemptKey = crypto.randomUUID();
       cachedSuccessRef = null;
@@ -1856,6 +1926,107 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
       }
     }
 
+    async function updateBlockedDate(dateKey, shouldBlock) {
+      const settingsRef = doc(db, "settings", "workshop");
+      await runTransaction(db, async (transaction) => {
+        const snapshot = await transaction.get(settingsRef);
+        const cutoff = new Date();
+        cutoff.setDate(cutoff.getDate() - 30);
+        const cutoffKey = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, "0")}-${String(cutoff.getDate()).padStart(2, "0")}`;
+        const current = snapshot.exists() && Array.isArray(snapshot.data().blockedDates)
+          ? snapshot.data().blockedDates.filter((key) => typeof key === "string" && key >= cutoffKey)
+          : [];
+        const next = shouldBlock
+          ? [...new Set([...current, dateKey])]
+          : current.filter((key) => key !== dateKey);
+        transaction.set(settingsRef, { blockedDates: next }, { merge: true });
+      });
+    }
+
+    async function manageSelectedDateBlock() {
+      if (!canManageBlockedDates()) return;
+      const selected = staffDates[staffSelectedDateIndex];
+      if (!selected) return;
+
+      if (selected.blocked) {
+        if (!window.confirm(`Unblock ${longDate(selected.date)}? Customers will be able to book this date again.`)) return;
+        staffBlockDateButton.disabled = true;
+        try {
+          await updateBlockedDate(selected.key, false);
+          staffBlockDateStatus.textContent = "Date unblocked.";
+        } catch (err) {
+          console.error("Unblocking date failed:", err.code, err.message);
+          window.alert("Could not unblock this date. Check your connection and try again.");
+        } finally {
+          staffBlockDateButton.disabled = false;
+        }
+        return;
+      }
+
+      if (selected.offset < 0) {
+        window.alert("Past dates cannot be blocked.");
+        return;
+      }
+
+      let existingBookings;
+      try {
+        existingBookings = await getDocs(query(collection(db, "bookings"), where("dateKey", "==", selected.key)));
+      } catch (err) {
+        console.error("Could not load bookings before blocking date:", err.code, err.message);
+        window.alert("Could not load this date's bookings. Nothing was changed; please try again.");
+        return;
+      }
+
+      const bookingCount = existingBookings.size;
+      const currentBookingNote = bookingCount
+        ? ` There are currently ${bookingCount} appointment${bookingCount === 1 ? "" : "s"} on this date.`
+        : "";
+      const confirmation = `Block ${longDate(selected.date)}? New bookings will be stopped and any existing appointments will be cancelled.${currentBookingNote} Customers who provided an email address will be sent a cancellation notice.`;
+      if (!window.confirm(confirmation)) return;
+
+      staffBlockDateButton.disabled = true;
+      let dateBlocked = false;
+      try {
+        await updateBlockedDate(selected.key, true);
+        dateBlocked = true;
+
+        const bookingsSnapshot = await getDocs(query(collection(db, "bookings"), where("dateKey", "==", selected.key)));
+        const bookings = bookingsSnapshot.docs.map((booking) => ({ id: booking.id, ...booking.data() }));
+        if (bookings.length) {
+          const batch = writeBatch(db);
+          bookings.forEach((booking) => {
+            batch.set(doc(db, "cancelledBookings", `${booking.id}_blocked_${crypto.randomUUID()}`), {
+              ...booking,
+              status: "Cancelled",
+              cancelledBy: currentEmployee.id,
+              cancelledAt: serverTimestamp(),
+              cancellationReason: "date-blocked"
+            });
+            batch.delete(doc(db, "bookings", booking.id));
+          });
+          await batch.commit();
+
+          const emailResults = await Promise.all(bookings.map((booking) =>
+            sendNoticeEmail("cancelled", { ...booking, cancelledBy: "staff" })
+          ));
+          const sent = emailResults.filter((result) => result === true).length;
+          const notSent = emailResults.length - sent;
+          window.alert(`Date blocked. ${bookings.length} appointment${bookings.length === 1 ? "" : "s"} cancelled. ${sent} cancellation email${sent === 1 ? "" : "s"} sent${notSent ? `; ${notSent} could not be sent (check customer email addresses and EmailJS setup)` : ""}.`);
+        } else {
+          window.alert("Date blocked. There were no existing appointments to cancel.");
+        }
+      } catch (err) {
+        console.error("Blocking date failed:", err.code, err.message);
+        window.alert(dateBlocked
+          ? "The date is blocked, but its existing appointments could not all be cancelled. Check the staff calendar and try cancelling any remaining bookings manually."
+          : "Could not block this date. Nothing was changed; please try again.");
+      } finally {
+        staffBlockDateButton.disabled = false;
+      }
+    }
+
+    staffBlockDateButton.addEventListener("click", manageSelectedDateBlock);
+
     // "Sending your confirmation... please wait" box on the success screen
     let emailNoteToken = 0;
     function setEmailNote(state, email) {
@@ -1893,15 +2064,13 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
       }
 
       const slotDateObj = buildSlotDateObject(selectedSlot.dateItem, selectedSlot.slot);
-      if (slotDateObj <= new Date()) {
-        bookingErrorBanner.textContent = "This time slot has already passed. Please choose an upcoming slot.";
+      if (blockedDates.has(selectedSlot.dateItem.key)) {
+        bookingErrorBanner.textContent = "This date is no longer available. Please choose another date.";
         bookingErrorBanner.classList.remove("hidden");
         return;
       }
-
-      const blockedMessage = "Sorry, the workshop is not taking bookings on this date. Please choose another date.";
-      if (blockedDates.has(selectedSlot.dateItem.key)) {
-        bookingErrorBanner.textContent = blockedMessage;
+      if (slotDateObj <= new Date()) {
+        bookingErrorBanner.textContent = "This time slot has already passed. Please choose an upcoming slot.";
         bookingErrorBanner.classList.remove("hidden");
         return;
       }
@@ -1928,9 +2097,6 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
             }
             throw new Error("SLOT_TAKEN");
           }
-
-          const blockedSnap = await transaction.get(doc(db, "blockedDates", selectedSlot.dateItem.key));
-          if (blockedSnap.exists()) throw new Error("DATE_BLOCKED");
 
           createdNow = true;
           transaction.set(bookingRefDoc, {
@@ -1979,9 +2145,7 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
         successWrap.classList.add("flex", "fade-in");
         window.scrollTo(0, 0);
       } catch (err) {
-        if (err.message === "DATE_BLOCKED") {
-          bookingErrorBanner.textContent = blockedMessage;
-        } else if (err.message === "SLOT_TAKEN" || err.code === "permission-denied") {
+        if (err.message === "SLOT_TAKEN" || err.code === "permission-denied") {
           bookingErrorBanner.textContent = "Sorry, this slot was just booked by another customer or is no longer valid. Please pick another time.";
         } else {
           bookingErrorBanner.textContent = "Network error while saving your booking. You can safely click Confirm again.";
@@ -2000,21 +2164,22 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
         const btn = document.createElement("button");
         btn.type = "button";
         const isSelected = index === staffSelectedDateIndex;
-        const isBlocked = blockedDates.has(item.key);
 
         btn.className = [
           "min-w-[4.75rem] md:min-w-[5.75rem] shrink-0 rounded-2xl border px-3 py-3 text-center shadow-sm transition",
-          isSelected
+          item.blocked
+            ? isSelected
+              ? "border-red-500 bg-red-500 text-white shadow-md ring-1 ring-red-300/70"
+              : "border-red-400/50 bg-red-50 text-red-700 hover:border-red-500 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-300"
+            : isSelected
             ? "border-amber-500 bg-amber-500 text-[#211B0E] shadow-md ring-1 ring-amber-300/70"
-            : isBlocked
-              ? "border-red-500 bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400"
-              : "border-beaver/30 bg-bone text-slate-700 hover:border-amber-400 hover:bg-amber-50/60 dark:border-line dark:bg-panel dark:text-slate-200 dark:hover:bg-line"
+            : "border-beaver/30 bg-bone text-slate-700 hover:border-amber-400 hover:bg-amber-50/60 dark:border-line dark:bg-panel dark:text-slate-200 dark:hover:bg-line"
         ].join(" ");
 
         btn.innerHTML = `
           <div class="text-[10px] md:text-[11px] font-semibold uppercase">${weekdayShort(item.date)}</div>
           <div class="text-lg md:text-xl font-extrabold leading-tight my-0.5">${item.date.getDate()}</div>
-          <div class="text-[10px] md:text-[11px] ${isBlocked ? "font-bold" : ""}">${isBlocked ? "Blocked" : item.date.toLocaleDateString("en-GB", { month: "short" })}</div>
+          <div class="text-[10px] md:text-[11px]">${item.blocked ? "Blocked" : item.date.toLocaleDateString("en-GB", { month: "short" })}</div>
         `;
 
         btn.addEventListener("click", () => {
@@ -2030,8 +2195,17 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
 
     function renderStaffBookings() {
       const selectedStaffDate = staffDates[staffSelectedDateIndex];
+      const ownerCanManageDates = canManageBlockedDates();
+      staffBlockDateButton.classList.toggle("hidden", !ownerCanManageDates);
+      staffBlockDateButton.textContent = selectedStaffDate.blocked ? "Unblock" : "Block";
+      staffBlockDateButton.disabled = !selectedStaffDate.blocked && selectedStaffDate.offset < 0;
+      staffBlockDateButton.title = staffBlockDateButton.disabled ? "Past dates cannot be blocked." : "";
+      staffBlockDateStatus.textContent = selectedStaffDate.blocked
+        ? "Bookings are disabled for this date."
+        : selectedStaffDate.offset < 0
+          ? "Past dates cannot be blocked."
+          : "";
       staffSelectedDateLabel.textContent = longDate(selectedStaffDate.date);
-      renderBlockPanel();
 
       if (liveStaffBookings.length === 0) {
         staffBookingsEl.innerHTML = `<p class="text-sm text-slate-500 dark:text-slate-400 mt-4 text-center md:col-span-2 lg:col-span-3 xl:col-span-4">No bookings on this date.</p>`;
@@ -2055,81 +2229,6 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
         staffBookingsEl.appendChild(article);
       });
     }
-
-    // EMERGENCY DATE BLOCKING (owner only; also enforced by firestore.rules)
-    const blockPanel = document.getElementById("block-date-panel");
-    const blockStatus = document.getElementById("block-date-status");
-    const blockBtn = document.getElementById("block-date-btn");
-    const blockMsg = document.getElementById("block-date-msg");
-    const blockModal = document.getElementById("block-modal");
-    const blockModalYes = document.getElementById("block-modal-yes");
-    let pendingBlock = null; // { dateKey, block }
-    let blockPanelDateKey = null;
-
-    function renderBlockPanel() {
-      const item = staffDates[staffSelectedDateIndex];
-      const isBlocked = blockedDates.has(item.key);
-      const canChange = isOwner && item.offset >= 0; // past dates cannot be changed
-
-      if (blockPanelDateKey !== item.key) blockMsg.classList.add("hidden");
-      blockPanelDateKey = item.key;
-
-      blockPanel.classList.toggle("hidden", !isBlocked && !isOwner);
-      blockStatus.textContent = isBlocked ? "This date is blocked. Customers cannot book it."
-        : item.offset < 0 ? "Past dates cannot be blocked. Select today or a later date."
-        : "This date is open for booking.";
-      blockBtn.classList.toggle("hidden", !canChange);
-      blockBtn.textContent = isBlocked ? "Unblock this date" : "Block this date";
-      blockBtn.classList.toggle("bg-red-500", !isBlocked);
-      blockBtn.classList.toggle("bg-jungle-600", isBlocked);
-    }
-
-    blockBtn.addEventListener("click", () => {
-      const item = staffDates[staffSelectedDateIndex];
-      const block = !blockedDates.has(item.key);
-      pendingBlock = { dateKey: item.key, block };
-      blockMsg.classList.add("hidden");
-
-      document.getElementById("block-modal-title").textContent = block ? "Block this date?" : "Unblock this date?";
-      document.getElementById("block-modal-date").textContent = longDate(item.date);
-      document.getElementById("block-modal-text").textContent = block
-        ? "Customers will not be able to book any slot on this date."
-        : "Customers will be able to book this date again.";
-      const warning = document.getElementById("block-modal-warning");
-      const count = liveStaffBookings.length;
-      warning.textContent = `Existing bookings on this date: ${count}. They are NOT cancelled automatically, so please cancel them or contact the customers.`;
-      warning.classList.toggle("hidden", !block || count === 0);
-      blockModalYes.textContent = block ? "Yes, block" : "Yes, unblock";
-      blockModalYes.classList.toggle("bg-red-500", block);
-      blockModalYes.classList.toggle("bg-jungle-600", !block);
-      blockModal.classList.remove("hidden");
-    });
-
-    document.getElementById("block-modal-no").addEventListener("click", () => {
-      blockModal.classList.add("hidden");
-      pendingBlock = null;
-    });
-
-    blockModalYes.addEventListener("click", async () => {
-      if (!isOwner || !pendingBlock) return;
-      const { dateKey, block } = pendingBlock;
-      blockModalYes.disabled = true;
-      try {
-        const ref = doc(db, "blockedDates", dateKey);
-        if (block) await setDoc(ref, { dateKey, blockedAt: serverTimestamp() });
-        else await deleteDoc(ref);
-      } catch (err) {
-        console.error("Block date failed:", err.code, err.message);
-        blockMsg.textContent = err.code === "permission-denied"
-          ? "You don't have permission to block dates."
-          : "Could not update this date. Check your connection and try again.";
-        blockMsg.classList.remove("hidden");
-      } finally {
-        blockModalYes.disabled = false;
-        blockModal.classList.add("hidden");
-        pendingBlock = null;
-      }
-    });
 
     function attendanceLabel(status) {
       if (status === "pending") return "Pending";
@@ -2165,6 +2264,10 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
 
     function canUpdateAttendance() {
       return Boolean(auth.currentUser && currentEmployee && currentEmployee.active === true);
+    }
+
+    function canManageBlockedDates() {
+      return Boolean(auth.currentUser && currentEmployee && currentEmployee.active === true && currentEmployee.role === "owner");
     }
 
     document.getElementById("modal-attendance-controls").addEventListener("click", async (event) => {
@@ -2261,6 +2364,20 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
       passcodeError.classList.remove("hidden");
     }
 
+    function enterStaffCalendar(employee) {
+      currentEmployee = employee;
+      failedAttempts = 0;
+      passcodeModal.classList.add("hidden");
+      if (unsubStaff) unsubStaff();
+      liveStaffBookings = [];
+      staffDates = buildStaffDates();
+      staffSelectedDateIndex = staffDates.findIndex((item) => item.offset === 0);
+      renderStaffDates();
+      renderStaffBookings();
+      subscribeStaffDate(staffDates[staffSelectedDateIndex].key);
+      showScreen("staff");
+    }
+
     function validatePassword(pw, empId) {
       const problems = [];
       if (pw.length < 12) problems.push("at least 12 characters");
@@ -2300,23 +2417,7 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
           throw Object.assign(new Error("deactivated"), { code: "app/deactivated" });
         }
 
-        currentEmployee = { id: empId, ...empSnap.data() };
-        isOwner = OWNER_IDS.includes(empId);
-        failedAttempts = 0;
-        passcodeModal.classList.add("hidden");
-        staffDates = buildStaffDates();
-        staffSelectedDateIndex = staffDates.findIndex((item) => item.offset === 0);
-        renderStaffDates();
-        renderStaffBookings();
-        subscribeStaffDate(staffDates[staffSelectedDateIndex].key);
-        showScreen("staff");
-        // Bring today into view (the row starts 30 days in the past)
-        const todayChip = staffDateRow.children[staffSelectedDateIndex];
-        staffDateRow.scrollBy({
-          left: todayChip.getBoundingClientRect().left - staffDateRow.getBoundingClientRect().left
-            - (staffDateRow.clientWidth - todayChip.offsetWidth) / 2,
-          behavior: "instant"
-        });
+        enterStaffCalendar({ id: empId, ...empSnap.data() });
       } catch (err) {
         if (err.code === "auth/network-request-failed") {
           showLoginError("Network error. Check your connection and try again.");
@@ -2345,12 +2446,48 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
       })
     );
 
+    if (new URLSearchParams(window.location.search).get("view") === "staff") {
+      let unsubscribeRestore = () => {};
+      unsubscribeRestore = onAuthStateChanged(auth, async (user) => {
+        unsubscribeRestore();
+        if (!user) {
+          showScreen("home");
+          passcodeModal.classList.remove("hidden");
+          showLoginError("Your staff session has expired. Please sign in again.");
+          return;
+        }
+
+        const empId = String(user.email || "").split("@")[0].toLowerCase();
+        if (!EMP_ID_RE.test(empId) || String(user.email || "").toLowerCase() !== toStaffEmail(empId)) {
+          await signOut(auth);
+          showScreen("home");
+          passcodeModal.classList.remove("hidden");
+          showLoginError("Staff sign-in could not be restored. Please sign in again.");
+          return;
+        }
+
+        try {
+          const employeeSnapshot = await getDoc(doc(db, "employees", empId));
+          if (!employeeSnapshot.exists() || employeeSnapshot.data().active !== true) {
+            await signOut(auth);
+            showScreen("home");
+            passcodeModal.classList.remove("hidden");
+            showLoginError("This account is no longer active. Please contact your manager.");
+            return;
+          }
+          enterStaffCalendar({ id: empId, ...employeeSnapshot.data() });
+        } catch (err) {
+          console.error("Staff session restoration failed:", err.code, err.message);
+          showScreen("home");
+          passcodeModal.classList.remove("hidden");
+          showLoginError("Could not restore your staff session. Check your connection and sign in again.");
+        }
+      });
+    }
+
     document.getElementById("staff-logout-btn").addEventListener("click", async () => {
       if (unsubStaff) unsubStaff();
       currentEmployee = null;
-      isOwner = false;
-      pendingBlock = null;
-      document.getElementById("block-modal").classList.add("hidden");
       openStaffBookingId = null;
       clearCancelUI();
       try { await signOut(auth); } catch (e) { console.error(e); }
@@ -2760,12 +2897,9 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
       if (!dates[selectedDateIndex].closed) {
         subscribeHomeDate(dates[selectedDateIndex].key);
       }
-      subscribeBlockedDates();
       initWorkshopSettings().then(() => {
-        dates = buildDates();
-        staffDates = buildStaffDates();
-        renderDates();
-        renderSlots();
+        refreshCalendarsFromSettings(workshopSettings);
+        subscribeWorkshopSettings();
       });
     })();
   </script>
@@ -2798,7 +2932,7 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) {
     document.addEventListener('focusout', function (e) { check(e.target); });
   })();
   </script>
-  <script src="i18n.js?v=block-date-20261230b"></script>
+  <script src="i18n.js?v=sprint3-translation-fix-20261220"></script>
   <script type="module" src="/chat.js"></script>
   <script type="module" src="/chat.js"></script>
 </body>
